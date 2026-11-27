@@ -160,12 +160,45 @@ h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.0
 #voyageMap .v-stack.on { fill: var(--route); font-weight: 600; }
 #voyageMap .v-team { fill: var(--sea); stroke: var(--route); stroke-width: calc(var(--s) * 2px); stroke-dasharray: calc(var(--s) * 3px) calc(var(--s) * 3px); transition: opacity 0.3s; }
 #voyageMap .v-team-text { font: 700 calc(var(--s) * 14px) var(--sans); fill: var(--route); stroke: var(--sea); stroke-width: calc(var(--s) * 5px); transition: opacity 0.3s; }
-#voyageMap .amazon { pointer-events: none; }
-#voyageMap .am-fig { fill: var(--ink); }
-#voyageMap .am-base { fill: #8A6A4F; }
-#voyageMap .am-blade { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
-#voyageMap .am-guard { stroke-width: 2; }
-#voyageMap .am-label { font: 600 12px var(--sans); fill: var(--ink); stroke: var(--land); stroke-width: 4px; }
+/* Photo du Monument de l'Amazone, en médaillon sur la carte */
+.voyage-frame { position: relative; }
+.amazone {
+  position: absolute; left: 14px; top: 14px; margin: 0;
+  width: clamp(130px, 34%, 230px);
+  background: #fff; border-radius: 8px; padding: 6px 6px 8px;
+  box-shadow: 0 10px 30px rgba(19, 35, 46, 0.22);
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.amazone.show { opacity: 1; transform: none; pointer-events: auto; }
+.amazone-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 5px; overflow: hidden; }
+.amazone img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.amazone figcaption { margin-top: 6px; font-size: 0.78rem; font-weight: 600; line-height: 1.3; }
+.amazone figcaption small { display: block; font-weight: 400; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+/* Sur téléphone, la carte est petite : la photo passe dans le texte du premier saut */
+.amazone-inline { display: none; margin: 14px 0 0; max-width: 320px; }
+.amazone-inline img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.amazone-inline figcaption { margin-top: 8px; font-size: 0.9rem; }
+.amazone-inline figcaption small { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+@media (max-width: 920px) {
+  .amazone { display: none; }
+  .amazone-inline { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .amazone { transition: none; transform: none; } }
+
+/* Visionneuse plein écran */
+.viewer {
+  padding: 0; border: 0; border-radius: 10px; background: var(--ink); color: #DCE6EA;
+  max-width: min(92vw, 900px); max-height: 94vh; overflow: hidden;
+}
+.viewer::backdrop { background: rgba(19, 35, 46, 0.82); }
+.viewer img { display: block; max-width: 100%; max-height: calc(94vh - 64px); width: auto; height: auto; margin: 0 auto; }
+.viewer-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; font-size: 0.85rem; }
+.viewer-bar p { margin: 0; }
+.viewer-bar a { color: #fff; }
+.viewer-bar button { padding: 8px 14px; border-radius: 6px; border: 1.5px solid #fff; background: transparent; color: #fff; font: 600 0.88rem var(--sans); cursor: pointer; }
+.viewer-bar button:hover { background: #fff; color: var(--ink); }
+.foot .credit { margin-top: 6px; font-size: 0.82rem; }
 .journey .hop { min-height: 52vh; align-content: start; opacity: 0.38; transition: opacity 0.4s, background 0.3s; }
 .journey .hop.active { opacity: 1; }
 .journey .hop:last-child { min-height: 70vh; }
