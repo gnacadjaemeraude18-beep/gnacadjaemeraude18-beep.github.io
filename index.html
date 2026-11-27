@@ -2,71 +2,95 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Salle serveur de Léonce Emeraude Godwin K Gnacadja, systèmes, réseaux et sécurité</title>
-  <meta name="description" content="Visitez la salle serveur de Léonce Emeraude Godwin K Gnacadja, étudiant ingénieur systèmes, réseaux et sécurité. Chaque baie présente une partie de son parcours. Stage de 4 mois recherché à partir de mars 2027.">
-  <meta name="theme-color" content="#0E1217">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>parcours-gnacadja.pcapng, Léonce Emeraude Godwin K Gnacadja</title>
+  <meta name="description" content="Le parcours de Léonce Emeraude Godwin K Gnacadja, étudiant ingénieur systèmes, réseaux et sécurité, présenté comme une capture réseau. Recherche un stage de 4 mois en infrastructure à partir de mars 2027.">
+  <meta name="theme-color" content="#E9ECEF">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="salle.css?v=2">
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="capture.css?v=3">
 </head>
 <body>
-  <canvas id="room" aria-label="Salle serveur en 3D. Utilisez la liste des baies en bas de l'écran pour naviguer."></canvas>
-
-  <!-- Accueil -->
-  <div class="intro" id="intro">
-    <div class="intro-card">
+  <header class="who">
+    <div class="who-id">
       <h1>Léonce Emeraude Godwin K Gnacadja</h1>
-      <p class="intro-lead">Étudiant ingénieur en systèmes, réseaux et sécurité au DIIAGE. Bienvenue dans ma salle serveur&nbsp;: chaque baie présente une partie de mon parcours.</p>
-      <dl class="controls">
-        <div><dt>Avancer</dt><dd><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>, les flèches, ou un clic au sol</dd></div>
-        <div><dt>Regarder</dt><dd>Glisser avec la souris ou le doigt</dd></div>
-        <div><dt>Ouvrir une baie</dt><dd>Cliquer dessus, ou <kbd>Entrée</kbd> quand vous êtes devant</dd></div>
-      </dl>
-      <div class="intro-actions">
-        <button class="btn" id="enter" type="button" disabled>Chargement de la salle…</button>
-        <a class="btn btn-quiet" href="dossier.html">Lire la version document</a>
-      </div>
-      <p class="intro-note" id="introNote">Je cherche un stage de 4&nbsp;mois en infrastructure à partir de mars 2027.</p>
+      <p>Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE. Je cherche un stage de 4&nbsp;mois en infrastructure, à partir de mars 2027.</p>
     </div>
-  </div>
-
-  <!-- Barre du haut -->
-  <header class="top" id="top" hidden>
-    <span class="top-name">L. E. G. K. Gnacadja</span>
-    <nav class="top-links" aria-label="Liens">
-      <a href="dossier.html">Version document</a>
+    <nav class="who-links" aria-label="Autres versions">
+      <a href="mailto:gnacadjaemeraude18@gmail.com">Me contacter</a>
       <a href="assets/CV_GNACADJA.pdf" download>CV (PDF)</a>
+      <a href="dossier.html">Version document</a>
+      <a href="salle.html">Salle serveur 3D</a>
     </nav>
   </header>
 
-  <!-- Indication de proximité -->
-  <p class="hint" id="hint" hidden></p>
-  <div class="hover-tag" id="hoverTag" hidden></div>
+  <div class="app" role="application" aria-label="Capture du parcours">
+    <div class="titlebar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="file">parcours-gnacadja.pcapng</span>
+    </div>
 
-  <!-- Navigation rapide entre les baies -->
-  <nav class="dock" id="dock" aria-label="Aller à une baie" hidden></nav>
+    <div class="toolbar" role="toolbar" aria-label="Outils de capture">
+      <button type="button" id="restart" title="Rejouer la capture">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v4h4M3.5 7A5 5 0 1 1 5 11.5"/></svg>
+        Rejouer la capture
+      </button>
+      <button type="button" id="expandAll">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        Tout déplier
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="quick" aria-label="Filtres rapides">
+        <button type="button" data-filter="">Tout</button>
+        <button type="button" data-filter="exp">Expériences</button>
+        <button type="button" data-filter="edu">Formation</button>
+        <button type="button" data-filter="cert">Certifications</button>
+        <button type="button" data-filter="proj">Projets</button>
+        <button type="button" data-filter="skill or contact">Compétences et contact</button>
+      </span>
+    </div>
 
-  <!-- Panneau de lecture -->
-  <aside class="panel" id="panel" aria-labelledby="panelTitle" hidden>
-    <header class="panel-head">
-      <div>
-        <p class="panel-code" id="panelCode"></p>
-        <h2 id="panelTitle"></h2>
+    <form class="filterbar" id="filterForm" autocomplete="off">
+      <label for="filter">Filtre</label>
+      <input id="filter" type="text" spellcheck="false" placeholder="exp, edu, cert, proj, sec, http… ou contains &quot;firewall&quot;">
+      <button type="submit">Appliquer</button>
+      <button type="button" id="clearFilter" aria-label="Effacer le filtre">Effacer</button>
+    </form>
+
+    <p class="howto">Cliquez sur une ligne pour lire le détail, ou utilisez les flèches du clavier. Le dernier paquet attend votre réponse.</p>
+
+    <div class="panes">
+      <div class="pane list" id="listPane">
+        <table class="packets" id="packets" aria-label="Liste des paquets">
+          <thead>
+            <tr>
+              <th scope="col" class="c-no">N°</th>
+              <th scope="col" class="c-time">Date</th>
+              <th scope="col" class="c-src">Source</th>
+              <th scope="col" class="c-dst">Destination</th>
+              <th scope="col" class="c-proto">Protocole</th>
+              <th scope="col" class="c-len">Durée</th>
+              <th scope="col" class="c-info">Info</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
-      <div class="panel-actions">
-        <a id="panelFull" href="dossier.html" target="_blank" rel="noopener">Pleine page</a>
-        <button type="button" id="panelClose" aria-label="Fermer le panneau">Fermer</button>
-      </div>
-    </header>
-    <iframe id="panelFrame" title="Contenu de la baie"></iframe>
-  </aside>
 
-  <noscript><p class="fallback">La salle serveur a besoin de JavaScript. <a href="dossier.html">Lire la version document</a>.</p></noscript>
-  <script type="module" src="salle.js?v=4"></script>
+      <div class="pane details" id="details" aria-live="polite"></div>
+
+      <div class="pane bytes" id="bytes" aria-hidden="true"></div>
+    </div>
+
+    <footer class="status">
+      <span><i class="led" id="led"></i><span id="state">Capture en cours</span></span>
+      <span id="count">Paquets : 0</span>
+      <span id="shown">Affichés : 0</span>
+      <span id="filterState" class="status-filter"></span>
+    </footer>
+  </div>
+
+  <script src="capture.js?v=3"></script>
 </body>
 </html>
