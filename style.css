@@ -47,6 +47,7 @@ p { margin: 0 0 0.9em; }
 }
 .label.accent { background: var(--route); }
 .label.dim { color: #C9D6DC; font-weight: 500; }
+.label.q { padding: 3px 6px; font-size: 0.78rem; }
 
 /* ---------- Barre du haut ---------- */
 .top {

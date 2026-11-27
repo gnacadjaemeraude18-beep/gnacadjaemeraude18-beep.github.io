@@ -16,7 +16,19 @@ const COTONOU = { lat: 6.37, lon: 2.43 };
 const CITE = { lat: 6.62, lon: 2.42 };      // la maquette est posée un peu dans les terres, pour rester lisible
 const DIJON = { lat: 47.32, lon: 5.04 };
 const AUTUN = { lat: 46.95, lon: 4.3 };
-const TEAM = { lat: 50.6, lon: 12.5 };
+const TEAM = { lat: 47.9, lon: 0.6 };      // étiquette « votre équipe » posée sur la France
+// Les ramifications : l'équipe recherchée peut se trouver partout en France
+const CITIES = [
+  { lat: 48.86, lon: 2.35 },  // Paris
+  { lat: 45.76, lon: 4.84 },  // Lyon
+  { lat: 50.63, lon: 3.06 },  // Lille
+  { lat: 48.57, lon: 7.75 },  // Strasbourg
+  { lat: 47.22, lon: -1.55 }, // Nantes
+  { lat: 44.84, lon: -0.58 }, // Bordeaux
+  { lat: 43.6, lon: 1.44 },   // Toulouse
+  { lat: 43.3, lon: 5.37 },   // Marseille
+  { lat: 48.11, lon: -1.68 }, // Rennes
+];
 
 const vec = (p, r = 1) => {
   const la = p.lat * DEG, lo = p.lon * DEG;
@@ -154,10 +166,19 @@ const ghost = new THREE.Line(new THREE.BufferGeometry().setFromPoints(FLIGHT),
   new THREE.LineDashedMaterial({ color: 0xd9531e, dashSize: 0.01, gapSize: 0.012, transparent: true, opacity: 0.35 }));
 ghost.computeLineDistances();
 scene.add(ghost);
-const teamLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPoints(DIJON, TEAM, 80, 0.02)),
-  new THREE.LineDashedMaterial({ color: 0xd9531e, dashSize: 0.004, gapSize: 0.004, transparent: true, opacity: 0 }));
-teamLine.computeLineDistances();
-scene.add(teamLine);
+const branchMat = new THREE.LineBasicMaterial({ color: 0xd9531e, transparent: true, opacity: 0.95 });
+const branches = CITIES.map((c, i) => {
+  const pts = arcPoints(DIJON, c, 60, 0.012);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), branchMat);
+  line.geometry.setDrawRange(0, 0);
+  scene.add(line);
+  const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  const ring = new THREE.Mesh(dotGeo, orange);
+  dot.position.copy(vec(c, 1.0004)); ring.position.copy(dot.position);
+  dot.visible = ring.visible = false;
+  scene.add(ring, dot);
+  return { line, n: pts.length, dot, ring, delay: i * 0.05 };
+});
 const packet = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
 scene.add(packet);
 
@@ -246,7 +267,8 @@ const LBL = {
   autun: makeLabel('Autun', AUTUN, 'dim'),
   cite: makeLabel('Cité ministérielle', CITE, 'accent', 1.0016),
   stage: makeLabel('', COTONOU, ''),
-  team: makeLabel('votre équipe ?', TEAM, 'accent'),
+  team: makeLabel('votre équipe, quelque part en France ?', TEAM, 'accent'),
+  ...Object.fromEntries(CITIES.map((c, i) => [`q${i}`, makeLabel('?', c, 'accent q')])),
 };
 
 /* ---------- Scénario ---------- */
@@ -261,14 +283,15 @@ const KEY = {
   hop4:   { lat: 6.63, lon: 2.42, alt: 0.0105, tilt: 1.25 },
   hop5:   { lat: 6.45, lon: 2.43, alt: 0.05,  tilt: 0.5 },
   flight: { lat: 27,   lon: 3.7,  alt: 0.9,   tilt: 0.15 },
+  dijon:  { lat: 47.2, lon: 4.9,  alt: 0.1,   tilt: 0.5 },
   hop6:   { lat: 47.0, lon: 4.8,  alt: 0.13,  tilt: 0.45 },
-  hop7:   { lat: 47.6, lon: 8.6,  alt: 0.5,   tilt: 0.2 },
+  hop7:   { lat: 46.2, lon: 2.6,  alt: 0.3,   tilt: 0.3 },
   end:    { lat: 28,   lon: 6,    alt: 2.6,   tilt: 0 },
 };
-const HUD_NAME = { intro: 'départ', benin: 'Bénin', hop1: '1 sur 7', hop2: '2 sur 7', hop3: '3 sur 7', hop4: '4 sur 7', hop5: '5 sur 7', flight: 'vol', hop6: '6 sur 7, en cours', hop7: '7 sur 7', end: 'arrivée' };
+const HUD_NAME = { intro: 'départ', benin: 'Bénin', hop1: '1 sur 7', hop2: '2 sur 7', hop3: '3 sur 7', hop4: '4 sur 7', hop5: '5 sur 7', flight: 'vol', dijon: 'Dijon', hop6: '6 sur 7, en cours', hop7: '7 sur 7', end: 'arrivée' };
 const STAGE = { hop1: 'Collège M. L. King', hop2: 'Pigier', hop3: 'T-Consulting', hop5: 'ADE Technologie' };
 const iOf = (n) => names.indexOf(n);
-const I_HOP4 = iOf('hop4'), I_HOP5 = iOf('hop5'), I_HOP6 = iOf('hop6'), I_HOP7 = iOf('hop7');
+const I_HOP4 = iOf('hop4'), I_HOP5 = iOf('hop5'), I_DIJON = iOf('dijon'), I_HOP6 = iOf('hop6'), I_HOP7 = iOf('hop7');
 
 function scrollT() {
   const anchor = innerHeight * 0.5;
@@ -280,10 +303,10 @@ function scrollT() {
 
 function viewAt(t) {
   // Vol Cotonou → Dijon : la caméra suit le paquet le long de l'arc
-  if (t > I_HOP5 && t < I_HOP6) {
-    const F = smooth((t - I_HOP5) / (I_HOP6 - I_HOP5));
+  if (t > I_HOP5 && t < I_DIJON) {
+    const F = smooth((t - I_HOP5) / (I_DIJON - I_HOP5));
     const p = toLatLon(FLIGHT[Math.round(F * (FLIGHT.length - 1))]);
-    const a = KEY.hop5, b = KEY.hop6;
+    const a = KEY.hop5, b = KEY.dijon;
     return {
       lat: p.lat, lon: p.lon,
       alt: Math.exp(lerp(Math.log(a.alt), Math.log(b.alt), F)) + 0.85 * Math.sin(Math.PI * F),
@@ -295,7 +318,7 @@ function viewAt(t) {
   return {
     lat: lerp(a.lat, b.lat, f), lon: lerp(a.lon, b.lon, f),
     alt: Math.exp(lerp(Math.log(a.alt), Math.log(b.alt), f)),
-    tilt: lerp(a.tilt, b.tilt, f), F: t >= I_HOP6 ? 1 : 0,
+    tilt: lerp(a.tilt, b.tilt, f), F: t >= I_DIJON ? 1 : 0,
   };
 }
 
@@ -350,10 +373,21 @@ function frame(now) {
   const F = cam.F;
   flightLine.geometry.setDrawRange(0, Math.round(F * FLIGHT.length));
   ghost.material.opacity = t > I_HOP5 - 0.5 && F < 1 ? 0.35 : 0.12;
-  const flying = t > I_HOP5 && t < I_HOP6;
+  const flying = t > I_HOP5 && t < I_DIJON;
   packet.visible = flying;
   if (flying) { packet.position.copy(FLIGHT[Math.round(F * (FLIGHT.length - 1))]); packet.scale.setScalar(dist * 0.01); }
-  teamLine.material.opacity = clamp((t - (I_HOP7 - 0.6)) * 2, 0, 1) * 0.9;
+  // Ramifications depuis Dijon vers toute la France, chacune finit sur un point « ? »
+  const B = clamp((t - (I_HOP7 - 0.75)) / 0.6, 0, 1);
+  for (const b of branches) {
+    const p = clamp((B - b.delay) / 0.5, 0, 1);
+    b.line.geometry.setDrawRange(0, Math.round(p * b.n));
+    b.dot.visible = b.ring.visible = p >= 1;
+    if (p >= 1) {
+      const pulse = reduceMotion ? 1 : 1 + 0.25 * Math.sin(now / 300 + b.delay * 40);
+      b.ring.scale.setScalar(dist * 0.009 * pulse);
+      b.dot.scale.setScalar(dist * 0.0045);
+    }
+  }
 
   // La cité sort de terre, puis le réseau se déploie
   const nearCite = cam.alt < 0.2;
@@ -388,13 +422,14 @@ function frame(now) {
   const vis = {
     cotonou: cam.alt > 0.03 && t < I_HOP6 + 0.6,
     benin: cam.alt > 0.12 && cam.alt < 1.4 && t < I_HOP5 + 0.5,
-    france: cam.alt > 0.12 && t > I_HOP5,
+    france: cam.alt > 0.12 && t > I_HOP5 && t < I_HOP7 - 0.4,
     dijon: t > I_HOP5 + 0.4,
     autun: cam.alt < 0.3 && t > I_HOP6 - 0.3 && t < I_HOP7 + 0.3,
     cite: t > I_HOP4 - 0.35 && t < I_HOP4 + 0.6,
     stage: !!STAGE[name] && cam.alt < 0.5,
-    team: t > I_HOP7 - 0.4,
+    team: t > I_HOP7 - 0.2,
   };
+  CITIES.forEach((c, i) => { vis[`q${i}`] = B >= branches[i].delay + 0.5; });
   const reading = document.body.classList.contains('reading');
   const w = innerWidth, h = innerHeight;
   for (const [k, l] of Object.entries(LBL)) {
