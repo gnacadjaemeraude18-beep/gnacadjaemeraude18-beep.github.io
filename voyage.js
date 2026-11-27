@@ -61,17 +61,6 @@
   const hops = M.hops;
   const stack = hops.slice(0, 5).map((h, i) =>
     add('text', { class: 'v-stack' }, [cx, cy], [16, 30 + i * 19], `${h.n}  ${h.host}`));
-  // Photo du Monument de l'Amazone, affichée tant que la caméra est sur Cotonou ;
-  // un clic l'ouvre en grand
-  const amazonPhoto = document.getElementById('amazone');
-  const viewer = document.getElementById('amazoneViewer');
-  const openBtn = document.getElementById('amazoneOpen');
-  if (viewer && openBtn && viewer.showModal) {
-    openBtn.addEventListener('click', () => viewer.showModal());
-    document.querySelectorAll('.js-amazone-open').forEach((b) => b.addEventListener('click', () => viewer.showModal()));
-    document.getElementById('viewerClose').addEventListener('click', () => viewer.close());
-    viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
-  }
 
   const packet = add('circle', { class: 'm-packet', r: 6 }, [cx, cy], [0, 0]);
 
@@ -171,7 +160,6 @@
       el.style.opacity = stackOn * (n === Math.round(t) ? 1 : 0.55);
       el.classList.toggle('on', n === Math.round(t));
     });
-    if (amazonPhoto) amazonPhoto.classList.toggle('show', t < 4.4);
     hubRing.style.opacity = t <= 4.2 ? 1 : 0.3;
     teamRing.style.opacity = teamText.style.opacity = t > 5.3 ? 1 : 0.35;
 

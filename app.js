@@ -127,7 +127,7 @@
     const wait = h.where === 'next';
     a.append(
       span(String(h.n).padStart(2, ' ') + '  '),
-      span(pad(h.host, 26), wait ? 'wait' : 'host'),
+      span(pad(h.host, 34), wait ? 'wait' : 'host'),
       span(pad(h.when, 15), wait ? 'wait' : ''),
       span(wait ? 'en attente de réponse' : h.dur, 'dim'),
     );

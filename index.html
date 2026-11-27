@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <a class="skip" href="#parcours">Aller au parcours</a>
@@ -65,17 +65,10 @@
         <div class="voyage-sticky">
           <div class="voyage-frame">
             <svg id="voyageMap" aria-hidden="true"></svg>
-            <figure class="amazone" id="amazone">
-              <button type="button" class="amazone-open" id="amazoneOpen" aria-label="Agrandir la photo du Monument de l'Amazone">
-                <img src="assets/amazone.jpg" width="1920" height="2560" decoding="async"
-                     alt="Le Monument de l'Amazone à Cotonou : une guerrière en bronze, machette dans une main et fusil dans l'autre, debout sur son socle.">
-              </button>
-              <figcaption>Monument de l'Amazone, Cotonou<small>Photo&nbsp;: Alfrednadjere, CC BY-SA 4.0</small></figcaption>
-            </figure>
           </div>
           <dl class="hud" aria-hidden="true">
             <div><dt>Saut</dt><dd id="hudHop">1 sur 7</dd></div>
-            <div><dt>Hôte</dt><dd id="hudHost">bac.mlk.bj</dd></div>
+            <div><dt>Étape</dt><dd id="hudHost">Bac scientifique</dd></div>
             <div><dt>Position</dt><dd id="hudPos">6,37° N, 2,43° E</dd></div>
             <div><dt>Distance</dt><dd id="hudDist">0 km</dd></div>
           </dl>
@@ -83,22 +76,15 @@
       </div>
 
       <ol class="hops">
-        <li class="hop" id="hop-1" data-host="bac.mlk.bj" data-when="2020–2021" data-where="cotonou">
+        <li class="hop" id="hop-1" data-host="Bac scientifique" data-when="2020–2021" data-where="cotonou">
           <span class="hop-n" aria-hidden="true">1</span>
           <div class="hop-body">
             <h3>Baccalauréat scientifique</h3>
             <p class="meta">Collège Martin Luther King, Bénin, de 2020 à 2021</p>
-            <figure class="amazone-inline">
-              <button type="button" class="amazone-open js-amazone-open" aria-label="Agrandir la photo du Monument de l'Amazone">
-                <img src="assets/amazone.jpg" width="1920" height="2560" loading="lazy" decoding="async"
-                     alt="Le Monument de l'Amazone à Cotonou : une guerrière en bronze, machette dans une main et fusil dans l'autre, debout sur son socle.">
-              </button>
-              <figcaption>Le départ&nbsp;: Cotonou, au pied du Monument de l'Amazone.<small>Photo&nbsp;: Alfrednadjere, CC BY-SA 4.0, via Wikimedia Commons</small></figcaption>
-            </figure>
           </div>
         </li>
 
-        <li class="hop" id="hop-2" data-host="licence.pigier.bj" data-when="2021–2024" data-where="cotonou">
+        <li class="hop" id="hop-2" data-host="Licence SIL, Pigier" data-when="2021–2024" data-where="cotonou">
           <span class="hop-n" aria-hidden="true">2</span>
           <div class="hop-body">
             <h3>Licence pro. Systèmes informatiques et logiciels</h3>
@@ -111,7 +97,7 @@
           </div>
         </li>
 
-        <li class="hop" id="hop-3" data-host="linux.t-consulting.bj" data-when="2023" data-where="cotonou">
+        <li class="hop" id="hop-3" data-host="Stage Linux, T-Consulting" data-when="2023" data-where="cotonou">
           <span class="hop-n" aria-hidden="true">3</span>
           <div class="hop-body">
             <h3>Stage en administration Linux</h3>
@@ -120,7 +106,7 @@
           </div>
         </li>
 
-        <li class="hop" id="hop-4" data-host="cite-ministerielle.bj" data-when="2023–2024" data-where="cotonou">
+        <li class="hop" id="hop-4" data-host="Cité ministérielle, T-Consulting" data-when="2023–2024" data-where="cotonou">
           <span class="hop-n" aria-hidden="true">4</span>
           <div class="hop-body">
             <h3>Stage en réseautage bâtiment</h3>
@@ -129,7 +115,7 @@
           </div>
         </li>
 
-        <li class="hop" id="hop-5" data-host="fw-01.ade-technologie.bj" data-when="2025" data-where="cotonou">
+        <li class="hop" id="hop-5" data-host="Sécurité réseau, ADE Technologie" data-when="2025" data-where="cotonou">
           <span class="hop-n" aria-hidden="true">5</span>
           <div class="hop-body">
             <h3>Stage en administration réseaux et sécurité</h3>
@@ -141,7 +127,7 @@
           </div>
         </li>
 
-        <li class="hop" id="hop-6" data-host="diiage.dijon.fr" data-when="2026" data-where="dijon">
+        <li class="hop" id="hop-6" data-host="Bac+5, DIIAGE Dijon" data-when="2026" data-where="dijon">
           <span class="hop-n" aria-hidden="true">6</span>
           <div class="hop-body">
             <h3>Expert en architectures systèmes, réseaux et sécurité informatique</h3>
@@ -154,7 +140,7 @@
           </div>
         </li>
 
-        <li class="hop hop-wait" id="hop-7" data-host="* * *" data-when="votre équipe ?" data-where="next">
+        <li class="hop hop-wait" id="hop-7" data-host="Votre équipe ?" data-when="mars 2027" data-where="next">
           <span class="hop-n" aria-hidden="true">7</span>
           <div class="hop-body">
             <h3>Votre équipe infrastructure</h3>
@@ -268,18 +254,9 @@
 
   <footer class="foot">
     <p>© 2026 Léonce Emeraude Godwin K Gnacadja</p>
-    <p class="credit">Photo du Monument de l'Amazone&nbsp;: Alfrednadjere, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.</p>
   </footer>
 
-  <dialog class="viewer" id="amazoneViewer" aria-label="Monument de l'Amazone, Cotonou">
-    <img src="assets/amazone.jpg" width="1920" height="2560" alt="Le Monument de l'Amazone à Cotonou : une guerrière en bronze, machette dans une main et fusil dans l'autre, debout sur son socle.">
-    <div class="viewer-bar">
-      <p>Monument de l'Amazone, Cotonou. Photo&nbsp;: Alfrednadjere, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.</p>
-      <button type="button" id="viewerClose">Fermer</button>
-    </div>
-  </dialog>
-
-  <script src="app.js?v=2"></script>
-  <script src="voyage.js?v=9"></script>
+  <script src="app.js?v=3"></script>
+  <script src="voyage.js?v=11"></script>
 </body>
 </html>
