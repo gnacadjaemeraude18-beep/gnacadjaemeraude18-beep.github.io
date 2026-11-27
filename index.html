@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Léonce Emeraude GNACADJA — Systèmes, Réseaux & Sécurité</title>
+  <meta name="description" content="Portfolio de Léonce Emeraude Godwin K GNACADJA, étudiant ingénieur Systèmes, Réseaux et Sécurité au DIIAGE. Recherche un stage de 4 mois en infrastructure à partir de mars 2027.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- Écran de démarrage -->
+  <div id="boot" aria-hidden="true">
+    <div class="boot-inner mono">
+      <p><span>[ OK ]</span> Initialisation des interfaces réseau</p>
+      <p><span>[ OK ]</span> Chargement des VLAN · 10 · 20 · 30</p>
+      <p><span>[ OK ]</span> Règles firewall appliquées</p>
+      <p><span>[ OK ]</span> Montage du parcours : Cotonou → Dijon</p>
+      <p class="boot-last">&gt; connexion établie<span class="caret">_</span></p>
+    </div>
+  </div>
+
+  <header class="hud">
+    <a class="hud-id mono" href="#intro">LEG<span>//</span>GNACADJA</a>
+    <div class="hud-status mono"><span class="dot"></span>Disponible · stage 4 mois · mars 2027</div>
+    <div class="hud-meter mono">
+      <span id="chapterLabel">00 / 08</span>
+      <span class="bar"><i id="progressBar"></i></span>
+    </div>
+  </header>
+
+  <!-- Console réseau en direct (décorative) -->
+  <div class="console mono" aria-hidden="true">
+    <div class="console-head"><span class="dot"></span>syslog · live</div>
+    <div id="log" class="log"></div>
+  </div>
+  <div id="telemetry" class="telemetry mono" aria-hidden="true"></div>
+
+  <!-- Curseur viseur -->
+  <div id="cursor" class="cursor" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="mono"></span></div>
+  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+
+  <nav class="rail" aria-label="Chapitres">
+    <ol>
+      <li><a href="#intro">00<b>Connexion</b></a></li>
+      <li><a href="#fondations">01<b>Fondations</b></a></li>
+      <li><a href="#terminal">02<b>Terminal</b></a></li>
+      <li><a href="#cite">03<b>La cité</b></a></li>
+      <li><a href="#securiser">04<b>Sécuriser</b></a></li>
+      <li><a href="#dijon">05<b>Dijon</b></a></li>
+      <li><a href="#labs">06<b>Projets</b></a></li>
+      <li><a href="#stack">07<b>Stack</b></a></li>
+      <li><a href="#contact">08<b>Contact</b></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- 00 · INTRO -->
+    <section id="intro" class="chapter intro" data-shape="cloud" data-side="center">
+      <p class="kicker mono rise" style="--d:0">&gt; whoami <span class="kicker-out">Léonce Emeraude Godwin K GNACADJA</span><span class="caret">_</span></p>
+      <h1 aria-label="Léonce Emeraude Godwin K GNACADJA">
+        <span class="line rise scramble" style="--d:1">Léonce Emeraude</span>
+        <span class="line outline rise scramble" style="--d:2">GNACADJA</span>
+      </h1>
+      <p class="role rise" style="--d:3">Ingénieur Systèmes Informatiques et Sécurité <em>— spécialisation Systèmes, Réseaux et Sécurité au DIIAGE</em></p>
+      <p class="lede rise" style="--d:4">J'ai déjà mis les mains dans des réseaux réels : firewalls, VLAN et infrastructure de la cité ministérielle de Cotonou. Je cherche un <strong>stage de 4 mois, à partir de mars 2027 au plus tard</strong>, dans une équipe infrastructure.</p>
+      <ul class="chips rise" style="--d:5">
+        <li>Autun · Dijon</li>
+        <li>Permis B</li>
+        <li>Français · Anglais</li>
+        <li><a href="assets/CV_GNACADJA.pdf" download>CV (PDF) ↓</a></li>
+      </ul>
+      <a class="scroll-hint mono" href="#fondations"><span></span>Faites défiler pour lancer la connexion</a>
+    </section>
+
+    <!-- 01 · FONDATIONS -->
+    <section id="fondations" class="chapter" data-shape="grid" data-side="left">
+      <article class="card">
+        <p class="chapter-no mono">Chapitre 01 · Bénin · 2020 — 2024</p>
+        <h2>Les fondations</h2>
+        <p class="body">Tout commence par les bases : comprendre comment les machines se parlent. Un bac scientifique, une licence en systèmes informatiques, puis les premiers modules Cisco.</p>
+        <ol class="timeline">
+          <li>
+            <time>2020 — 2021</time>
+            <strong>Baccalauréat scientifique</strong>
+            <em>Collège Martin Luther King, Bénin</em>
+          </li>
+          <li>
+            <time>2021 — 2024</time>
+            <strong>Licence Pro. Systèmes Informatiques et Logiciels</strong>
+            <em>Pigier, Bénin</em>
+            <p>Conception, gestion et mise en œuvre de solutions réseau et logicielles.</p>
+          </li>
+          <li>
+            <time>oct. — nov. 2022</time>
+            <strong>CCNA : Introduction to Networks</strong>
+            <em>Pigier, Cotonou</em>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- 02 · TERMINAL -->
+    <section id="terminal" class="chapter" data-shape="cube" data-side="right">
+      <article class="card">
+        <p class="chapter-no mono">Chapitre 02 · T-Consulting, Cotonou · 2023</p>
+        <h2>Premier terminal</h2>
+        <p class="body">Premier stage : passer de la théorie au shell.</p>
+        <div class="term mono" aria-label="Exemple de session terminal">
+          <div class="term-bar"><i></i><i></i><i></i><span>illustration · admin Linux</span></div>
+          <pre><span class="p">$</span> sudo adduser --gecos "" equipe
+<span class="p">$</span> sudo chown -R equipe:equipe /srv/partage
+<span class="p">$</span> sudo apt install -y nginx
+<span class="o">Paramétrage de nginx… terminé.</span></pre>
+        </div>
+        <ol class="timeline">
+          <li>
+            <time>juil. — sept. 2023</time>
+            <strong>Stagiaire · Administration Linux</strong>
+            <em>T-Consulting, Cotonou</em>
+            <p>Gestion des fichiers et des utilisateurs, installation de logiciels.</p>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- 03 · LA CITÉ -->
+    <section id="cite" class="chapter" data-shape="building" data-side="left">
+      <article class="card">
+        <p class="chapter-no mono">Chapitre 03 · Cotonou · nov. 2023 — avr. 2024</p>
+        <h2>La cité ministérielle</h2>
+        <p class="body">Un chantier à l'échelle d'un ensemble de bâtiments : installer et configurer l'infrastructure réseau de la cité ministérielle de Cotonou.</p>
+        <div class="stat-row">
+          <div class="stat"><b data-count="6">6</b><span>mois sur le terrain</span></div>
+          <div class="stat"><b>A→Z</b><span>installation et configuration</span></div>
+        </div>
+        <ol class="timeline">
+          <li>
+            <time>nov. 2023 — avr. 2024</time>
+            <strong>Stagiaire en réseautage bâtiment</strong>
+            <em>T-Consulting, Cotonou</em>
+            <p>Installation et configuration de l'infrastructure réseau de la cité ministérielle.</p>
+          </li>
+          <li>
+            <time>avr. — mai 2024</time>
+            <strong>CCNA : Enterprise Networking, Security, and Automation</strong>
+            <em>Pigier, Cotonou</em>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- 04 · SÉCURISER -->
+    <section id="securiser" class="chapter" data-shape="sphere" data-side="right">
+      <article class="card">
+        <p class="chapter-no mono">Chapitre 04 · ADE Technologie, Cotonou · depuis avr. 2025</p>
+        <h2>Sécuriser</h2>
+        <p class="body">Un réseau ne se contente pas d'être construit : il faut le surveiller, le segmenter et le protéger.</p>
+        <ul class="tags">
+          <li>Firewall</li><li>VLAN</li><li>Optimisation du trafic</li><li>Services internes</li><li>Supervision</li>
+        </ul>
+        <ol class="timeline">
+          <li>
+            <time>depuis avr. 2025</time>
+            <strong>Stagiaire en administration réseaux et sécurité</strong>
+            <em>ADE Technologie, Cotonou</em>
+            <p>Configuration et suivi des équipements réseau et firewall, optimisation du trafic, gestion des VLAN et sécurisation des services internes.</p>
+          </li>
+          <li>
+            <time>mai — août 2025</time>
+            <strong>CCNA · préparation à la certification</strong>
+            <em>ADE Technologie, Cotonou</em>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- 05 · DIJON -->
+    <section id="dijon" class="chapter" data-shape="torus" data-side="left">
+      <article class="card">
+        <p class="chapter-no mono">Chapitre 05 · Dijon · depuis 2026</p>
+        <h2>Changer d'échelle</h2>
+        <p class="body">Cap sur la France et le DIIAGE pour passer des équipements aux architectures complètes : systèmes, réseaux et cloud, avec une pédagogie par projets réels.</p>
+        <ol class="timeline">
+          <li>
+            <time>depuis 2026</time>
+            <strong>Expert en architectures systèmes, réseaux et sécurité informatique</strong>
+            <em>DIIAGE – CUCDB, Dijon · Titre RNCP niveau 7 (Bac+5)</em>
+          </li>
+          <li>
+            <time>oct. 2026</time>
+            <strong>Introduction to Cybersecurity</strong>
+            <em>Cisco</em>
+          </li>
+          <li>
+            <time>oct. 2026</time>
+            <strong>AI Fluency for Students</strong>
+            <em>Anthropic – Claude Academy</em>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- 06 · LABS -->
+    <section id="labs" class="chapter" data-shape="labs" data-side="right">
+      <article class="card wide">
+        <p class="chapter-no mono">Chapitre 06 · Projets &amp; labs</p>
+        <h2>Ce que je construis moi-même</h2>
+        <p class="body">En dehors des stages, je conçois des systèmes de bout en bout et je reproduis des infrastructures pour apprendre en conditions réelles.</p>
+
+        <article class="feature">
+          <header>
+            <span class="lab-id mono">PROJET PHARE</span>
+            <span class="lab-status mono">Embarqué · Réseau · Application</span>
+          </header>
+          <h3>WGM <span>— Winner Game Manager</span></h3>
+          <p>Un système de gestion automatisée pour salles de jeux (PlayStation, Xbox, PC) : un boîtier ESP32 coupe le courant d'un poste quand le temps payé est écoulé, et une application Flutter pilote les postes depuis un PC ou un téléphone.</p>
+          <div class="feature-arch mono" aria-label="Architecture du système">
+            <div class="node"><b>App Flutter</b><span>gérant · admin · audit</span></div>
+            <div class="link"><i></i><span>WiFi · API</span></div>
+            <div class="node"><b>Boîtier ESP32</b><span>serveur HTTP · minuteur</span></div>
+            <div class="link"><i></i><span>10 relais</span></div>
+            <div class="node"><b>Postes de jeu</b><span>alimentation coupée à l'échéance</span></div>
+          </div>
+          <ul class="feature-points">
+            <li><b>Sans internet</b> — le boîtier crée son propre réseau WiFi privé.</li>
+            <li><b>API sécurisée</b> — routes <code>/activate</code>, <code>/stop</code>, <code>/resume</code>, <code>/update</code> protégées par une clé API, secrets hors du dépôt.</li>
+            <li><b>Résilient</b> — reprise après coupure de courant.</li>
+            <li><b>Testable sans matériel</b> — faux boîtier en Python avec ses tests.</li>
+            <li><b>Livrable</b> — compilation Windows, installateur Inno Setup et guide d'installation client.</li>
+          </ul>
+          <div class="feature-foot">
+            <ul class="lab-tags mono"><li>ESP32</li><li>Arduino</li><li>Flutter / Dart</li><li>Python</li><li>HTTP</li><li>Inno Setup</li></ul>
+            <a class="btn small" href="https://github.com/gnacadjaemeraude18-beep/WGM" target="_blank" rel="noopener">Voir le dépôt GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <div class="labs-grid">
+          <!-- Pour enrichir un lab : ajoutez objectif, résultat et lien GitHub dans la carte -->
+          <article class="lab">
+            <header><span class="lab-id mono">LAB-01</span><span class="lab-status mono">Virtualisation</span></header>
+            <h3>Lab Proxmox VE</h3>
+            <p>Un hyperviseur Proxmox qui héberge des machines virtuelles et des conteneurs : serveurs Linux, Windows Server et services d'infrastructure.</p>
+            <ul class="lab-tags mono"><li>Proxmox VE</li><li>Debian</li><li>Windows Server</li></ul>
+          </article>
+          <article class="lab">
+            <header><span class="lab-id mono">LAB-02</span><span class="lab-status mono">Supervision</span></header>
+            <h3>Supervision Zabbix</h3>
+            <p>Un serveur Zabbix qui surveille des machines et des équipements réseau, avec des alertes en cas d'incident.</p>
+            <ul class="lab-tags mono"><li>Zabbix</li><li>Alertes</li><li>Linux</li></ul>
+          </article>
+          <article class="lab">
+            <header><span class="lab-id mono">LAB-03</span><span class="lab-status mono">Conteneurs</span></header>
+            <h3>Services Docker + Nginx</h3>
+            <p>Des services conteneurisés derrière un reverse proxy Nginx, pour publier plusieurs applications depuis une même machine.</p>
+            <ul class="lab-tags mono"><li>Docker</li><li>Nginx</li><li>Reverse proxy</li></ul>
+          </article>
+          <article class="lab">
+            <header><span class="lab-id mono">LAB-04</span><span class="lab-status mono">CI/CD · Cloud</span></header>
+            <h3>Pipeline Azure DevOps</h3>
+            <p>Une chaîne d'intégration et de déploiement continus sur Azure DevOps, avec déploiement vers Microsoft Azure.</p>
+            <ul class="lab-tags mono"><li>Azure DevOps</li><li>Microsoft Azure</li><li>Git</li></ul>
+          </article>
+        </div>
+      </article>
+    </section>
+
+    <!-- 07 · STACK -->
+    <section id="stack" class="chapter" data-shape="stack" data-side="left">
+      <article class="card wide">
+        <p class="chapter-no mono">Chapitre 07 · La pile</p>
+        <h2>De la couche 1 à la couche 7</h2>
+        <div class="stack-grid">
+          <div class="stack-col">
+            <h3 class="mono">Systèmes</h3>
+            <ul><li>Linux (Debian, Ubuntu)</li><li>Windows Server</li><li>Proxmox VE</li></ul>
+          </div>
+          <div class="stack-col">
+            <h3 class="mono">Réseaux &amp; sécurité</h3>
+            <ul><li>TCP/IP · DNS · DHCP</li><li>VLAN · Firewall</li><li>Cisco · parcours CCNA</li></ul>
+          </div>
+          <div class="stack-col">
+            <h3 class="mono">Cloud &amp; DevOps</h3>
+            <ul><li>Microsoft Azure</li><li>Azure DevOps (CI/CD)</li><li>Docker · Nginx</li><li>Git / GitHub</li></ul>
+          </div>
+          <div class="stack-col">
+            <h3 class="mono">Supervision &amp; données</h3>
+            <ul><li>Zabbix</li><li>SQL Server</li></ul>
+          </div>
+          <div class="stack-col">
+            <h3 class="mono">Langages</h3>
+            <ul class="levels">
+              <li>Bash <span class="meter" role="img" aria-label="3 sur 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+              <li>HTML / CSS <span class="meter" role="img" aria-label="3 sur 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+              <li>Dart <span class="meter" role="img" aria-label="3 sur 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+              <li class="dim">+ Python, Flutter, ESP32 (projet WGM)</li>
+            </ul>
+          </div>
+          <div class="stack-col">
+            <h3 class="mono">Hors ligne</h3>
+            <ul><li>Veille techno</li><li>Jeux vidéo · Cinéma</li><li>Lecture</li></ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 08 · CONTACT -->
+    <section id="contact" class="chapter final" data-shape="core" data-side="right">
+      <article class="card">
+        <p class="chapter-no mono">Chapitre 08 · À écrire</p>
+        <h2>Le chapitre suivant s'écrit avec votre équipe.</h2>
+        <dl class="offer">
+          <div><dt class="mono">Recherche</dt><dd>Stage en équipe infrastructure</dd></div>
+          <div><dt class="mono">Durée</dt><dd>4 mois</dd></div>
+          <div><dt class="mono">Début</dt><dd>Mars 2027 au plus tard</dd></div>
+          <div><dt class="mono">Mobilité</dt><dd>Autun · Dijon · Permis B</dd></div>
+          <div><dt class="mono">E-mail</dt><dd><a href="mailto:gnacadjaemeraude18@gmail.com">gnacadjaemeraude18@gmail.com</a></dd></div>
+          <div><dt class="mono">Téléphone</dt><dd><a href="tel:+33631980612">06 31 98 06 12</a></dd></div>
+        </dl>
+        <div class="cta-row">
+          <a class="btn" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%20%E2%80%94%20mars%202027">Me contacter <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="assets/CV_GNACADJA.pdf" download>Télécharger le CV <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="https://github.com/gnacadjaemeraude18-beep" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <footer class="foot mono">© 2026 Léonce Emeraude GNACADJA · Fait main — HTML, CSS, JavaScript, sans framework</footer>
+    </section>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
