@@ -184,6 +184,14 @@ figcaption b { color: var(--ink); font-weight: 600; }
 
 .foot { margin-top: 96px; padding-top: 16px; border-top: 1px solid var(--rule); font: 400 0.82rem/1.5 var(--sans); color: var(--muted); }
 
+/* ---------- Mode panneau (dans la salle serveur) ---------- */
+.embed body { background: var(--sheet); }
+.embed .toc, .embed .foot { display: none; }
+.embed .page { grid-template-columns: minmax(0, 1fr); padding: 0 28px; }
+.embed main { padding: 20px 0 48px; width: 100%; }
+.embed h2 { margin-top: 8px; }
+.embed [hidden] { display: none !important; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .page { grid-template-columns: minmax(0, 1fr); padding: 0 28px; }

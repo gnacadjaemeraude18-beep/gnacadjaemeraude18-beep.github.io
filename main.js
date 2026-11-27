@@ -290,6 +290,24 @@
     g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => g.remove();
   }
 
+  /* ---------- Mode panneau : n'afficher qu'une partie du dossier ---------- */
+  const only = new URLSearchParams(location.search).get('only');
+  if (only) {
+    const keep = {
+      profil: ['.cover', '#fig-parcours', '#profil'],
+      parcours: ['#parcours'],
+      projets: ['#projets'],
+      formation: ['#formation'],
+      competences: ['#competences'],
+      contact: ['#contact'],
+    }[only];
+    if (keep) {
+      const main = document.querySelector('main');
+      const shown = new Set(keep.map((s) => main.querySelector(s)).filter(Boolean));
+      [...main.children].forEach((c) => { if (!shown.has(c)) c.hidden = true; });
+    }
+  }
+
   /* ---------- Boucle ---------- */
   document.querySelectorAll('[data-diagram]').forEach(build);
 
