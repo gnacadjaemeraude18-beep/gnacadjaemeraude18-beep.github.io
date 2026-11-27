@@ -212,4 +212,7 @@
     if (reduceMotion) { route.style.strokeDashoffset = 0; packet.style.opacity = '0'; }
   }
   run();
+
+  // Données partagées avec la carte du voyage (voyage.js)
+  window.ROUTE_MAP = { W, H, px, poly, AFRICA, EUROPE, ISLANDS, COTONOU, DIJON, AUTUN, NEXT, grat, label, routeD, nextD, hops };
 })();

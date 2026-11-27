@@ -127,6 +127,44 @@ h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.0
 .hop-wait .hop-n { color: var(--muted); }
 .hop-wait h3 { color: var(--muted); }
 
+/* Voyage : la carte reste à l'écran et suit le paquet pendant le défilement */
+.journey {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  grid-template-areas: "hops voyage"; gap: 0 clamp(24px, 4vw, 56px);
+}
+.journey .hops { grid-area: hops; }
+.voyage { grid-area: voyage; }
+.voyage-sticky { position: sticky; top: 72px; }
+#voyageMap {
+  display: block; width: 100%; height: calc(100vh - 210px); min-height: 360px;
+  background: var(--sea); border-radius: 10px;
+}
+.hud {
+  display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 4px 20px;
+  margin: 12px 0 0; font-size: 0.82rem;
+}
+.hud dt { color: var(--muted); }
+.hud dd { margin: 0; font: 500 0.9rem var(--mono); white-space: nowrap; }
+#voyageMap { --s: 1; }
+#voyageMap path { vector-effect: non-scaling-stroke; }
+#voyageMap .m-grat-label { display: none; }
+#voyageMap .m-route { stroke-width: 3.5; }
+#voyageMap .m-route-ghost { fill: none; stroke: var(--route); stroke-opacity: 0.18; stroke-width: 1.5; stroke-dasharray: 4 6; }
+#voyageMap text { paint-order: stroke; stroke-linejoin: round; }
+#voyageMap .m-sea-label { font-size: calc(var(--s) * 13px); }
+#voyageMap .v-city { fill: var(--ink); }
+#voyageMap .v-ring { fill: none; stroke: var(--route); stroke-width: calc(var(--s) * 2px); }
+#voyageMap .v-city-text { font: 700 calc(var(--s) * 15px) var(--sans); fill: var(--ink); stroke: var(--land); stroke-width: calc(var(--s) * 5px); }
+#voyageMap .v-sub { font: 400 calc(var(--s) * 12px) var(--sans); fill: var(--muted); stroke: var(--land); stroke-width: calc(var(--s) * 4px); }
+#voyageMap .v-stack { font: 500 calc(var(--s) * 13px) var(--mono); fill: var(--ink); stroke: var(--land); stroke-width: calc(var(--s) * 5px); transition: opacity 0.3s; }
+#voyageMap .v-stack.on { fill: var(--route); font-weight: 600; }
+#voyageMap .v-team { fill: var(--sea); stroke: var(--route); stroke-width: calc(var(--s) * 2px); stroke-dasharray: calc(var(--s) * 3px) calc(var(--s) * 3px); transition: opacity 0.3s; }
+#voyageMap .v-team-text { font: 700 calc(var(--s) * 14px) var(--sans); fill: var(--route); stroke: var(--sea); stroke-width: calc(var(--s) * 5px); transition: opacity 0.3s; }
+.journey .hop { min-height: 52vh; align-content: start; opacity: 0.38; transition: opacity 0.4s, background 0.3s; }
+.journey .hop.active { opacity: 1; }
+.journey .hop:last-child { min-height: 70vh; }
+@media (prefers-reduced-motion: reduce) { .journey .hop { opacity: 1; } }
+
 /* WGM */
 .wgm-fig { margin: 0 0 28px; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .wgm-fig svg { display: block; width: 100%; min-width: 680px; height: auto; }
@@ -180,6 +218,13 @@ h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.0
   .map { order: -1; }
   .map svg { max-height: 56vh; }
   .top nav a:not(:last-child) { display: none; }
+  .journey { grid-template-columns: minmax(0, 1fr); grid-template-areas: "voyage" "hops"; }
+  .voyage { position: sticky; top: 52px; z-index: 3; background: var(--paper); padding-bottom: 8px; }
+  .voyage-sticky { position: static; }
+  #voyageMap { height: 38vh; min-height: 240px; }
+  .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: 8px; }
+  .hud div:nth-child(2), .hud div:nth-child(3) { display: none; }
+  .journey .hop { min-height: 58vh; }
 }
 @media (max-width: 600px) {
   #trace { font-size: 0.74rem; }

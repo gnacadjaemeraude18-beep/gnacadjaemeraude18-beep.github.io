@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <a class="skip" href="#parcours">Aller au parcours</a>
@@ -52,7 +52,20 @@
     <!-- Parcours -->
     <section id="parcours" class="block">
       <h2>Le parcours, saut par saut</h2>
-      <p class="intro">Cinq étapes au Bénin, du bac au firewall, puis le passage au niveau architecture en France. Le septième saut, c'est votre équipe.</p>
+      <p class="intro">Cinq étapes au Bénin, du bac au firewall, puis le passage au niveau architecture en France. Le septième saut, c'est votre équipe. Faites défiler&nbsp;: la carte suit le paquet.</p>
+
+      <div class="journey">
+      <div class="voyage" aria-hidden="true">
+        <div class="voyage-sticky">
+          <svg id="voyageMap"></svg>
+          <dl class="hud">
+            <div><dt>Saut</dt><dd id="hudHop">1 sur 7</dd></div>
+            <div><dt>Hôte</dt><dd id="hudHost">bac.mlk.bj</dd></div>
+            <div><dt>Position</dt><dd id="hudPos">6,37° N, 2,43° E</dd></div>
+            <div><dt>Distance</dt><dd id="hudDist">0 km</dd></div>
+          </dl>
+        </div>
+      </div>
 
       <ol class="hops">
         <li class="hop" id="hop-1" data-host="bac.mlk.bj" data-when="2020–2021" data-where="cotonou">
@@ -128,6 +141,7 @@
           </div>
         </li>
       </ol>
+      </div>
     </section>
 
     <!-- Projet professionnel -->
@@ -234,6 +248,7 @@
     <p>© 2026 Léonce Emeraude Godwin K Gnacadja</p>
   </footer>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+  <script src="voyage.js?v=3"></script>
 </body>
 </html>
