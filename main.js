@@ -1,679 +1,329 @@
-/* =========================================================
-   Portfolio immersif — Systèmes, Réseaux & Sécurité
-   Scène 3D sur mesure (canvas 2D + projection perspective) :
-   - les nœuds se transforment d'une forme à l'autre au défilement ;
-   - la caméra plonge à travers le réseau entre deux chapitres ;
-   - des paquets circulent sur les liens, des menaces sont bloquées (DROP) ;
-   - un flux de logs et une télémétrie réagissent au chapitre en cours.
-   Aucune dépendance externe.
-   ========================================================= */
+/* Schémas réseau du dossier.
+   Chaque schéma est décrit par des données (zones, nœuds, liens) puis dessiné en SVG.
+   Le tracé avance avec le défilement ; une fois complet, des paquets circulent sur les liens
+   et, sur le lien Internet → firewall, les paquets hostiles sont bloqués. */
 (() => {
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
-  const root = document.documentElement;
+  const NS = 'http://www.w3.org/2000/svg';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = matchMedia('(pointer: fine)').matches;
-
-  const sections = [...document.querySelectorAll('.chapter')];
-  const railLinks = [...document.querySelectorAll('.rail a')];
-  const titles = railLinks.map((a) => a.querySelector('b').textContent);
-  const chapterLabel = document.getElementById('chapterLabel');
-  const progressBar = document.getElementById('progressBar');
-  const telemetry = document.getElementById('telemetry');
-  const logEl = document.getElementById('log');
-
-  /* ---------- Utilitaires ---------- */
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  function mulberry32(a) {
-    return () => {
-      a |= 0; a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  const rnd = mulberry32(20270301);
 
-  const N = matchMedia('(max-width: 700px)').matches ? 200 : 320;
+  /* ---------- Icônes (centrées sur 0,0) ---------- */
+  const ICONS = {
+    cloud: '<path d="M-24 12C-37 12-36-7-22-6C-21-21-1-25 5-12C13-20 27-14 25-2C35 0 33 12 22 12Z"/>',
+    firewall: '<rect x="-26" y="-16" width="52" height="32" rx="2"/><path d="M-26-5H26M-26 6H26M-12-16V-5M10-16V-5M-1-5V6M-18-5V6M18-5V6M-10 6V16M12 6V16" fill="none"/>',
+    router: '<circle r="18"/><path d="M-11 0H11M0-11V11M7-3 11 0 7 3M-7-3-11 0-7 3M-3 7 0 11 3 7M-3-7 0-11 3-7" fill="none"/>',
+    switch: '<rect x="-28" y="-13" width="56" height="26" rx="3"/><path d="M-16-4H14M10-7 14-4 10-1M16 4H-14M-10 1-14 4-10 7" fill="none"/>',
+    server: '<rect x="-14" y="-20" width="28" height="40" rx="2"/><path d="M-8-11H8M-8-4H8M-8 3H8" fill="none"/><circle cx="6" cy="12" r="1.6"/>',
+    pc: '<rect x="-20" y="-17" width="40" height="27" rx="2"/><path d="M-9 17H9M0 10V17" fill="none"/>',
+    phone: '<rect x="-11" y="-19" width="22" height="38" rx="4"/><path d="M-3 13H3" fill="none"/>',
+    building: '<rect x="-18" y="-20" width="36" height="40"/><path d="M-11-12h7M4-12h7M-11-3h7M4-3h7M-11 6h7M4 6h7" fill="none"/><rect x="-4" y="12" width="8" height="8"/>',
+    school: '<path d="M-23-6 0-20 23-6Z"/><rect x="-18" y="-6" width="36" height="24"/><path d="M-10-1V13M0-1V13M10-1V13" fill="none"/>',
+    chip: '<rect x="-18" y="-18" width="36" height="36" rx="3"/><rect x="-9" y="-9" width="18" height="18" rx="1"/><path d="M-11-18V-24M0-18V-24M11-18V-24M-11 18V24M0 18V24M11 18V24M-18-11H-24M-18 0H-24M-18 11H-24M18-11H24M18 0H24M18 11H24" fill="none"/>',
+    relays: '<rect x="-30" y="-15" width="60" height="30" rx="2"/>' +
+      Array.from({ length: 10 }, (_, i) => `<rect x="${-25 + (i % 5) * 10.5}" y="${i < 5 ? -9 : 2}" width="7" height="7" rx="1"/>`).join(''),
+    console: '<path d="M-21-6Q-21-12-13-12H13Q21-12 21-6L24 8Q25 15 18 13L10 6H-10L-18 13Q-25 15-24 8Z"/><path d="M-14-3H-8M-11-6V0" fill="none"/><circle cx="9" cy="-4" r="1.8"/><circle cx="14" cy="-1" r="1.8"/>',
+    script: '<rect x="-16" y="-20" width="32" height="40" rx="2"/><path d="M-5-9-10-4-5 1M5-9 10-4 5 1M2-11-2 3M-9 10H9" fill="none"/>',
+  };
 
-  /* ---------- Formes ---------- */
-  const SHAPES = {
-    cloud() {
-      const p = [];
-      for (let i = 0; i < N; i++) {
-        const th = 2 * Math.PI * rnd(), ph = Math.acos(2 * rnd() - 1), r = 420 * Math.cbrt(rnd());
-        p.push([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)]);
-      }
-      return p;
+  /* ---------- Schémas ---------- */
+  const DIAGRAMS = {
+    parcours: {
+      h: 300,
+      zones: [
+        { x: 24, y: 40, w: 696, h: 230, label: 'Cotonou, Bénin' },
+        { x: 750, y: 40, w: 186, h: 230, label: 'Dijon, France' },
+      ],
+      nodes: [
+        { id: 'bac', x: 90, y: 150, type: 'school', label: 'Bac scientifique', sub: '2020–2021', detail: 'Collège Martin Luther King, Bénin.' },
+        { id: 'pigier', x: 220, y: 150, type: 'school', label: 'Pigier', sub: '2021–2024', detail: 'Licence pro. Systèmes informatiques et logiciels. Modules CCNA en 2022 et 2024.' },
+        { id: 'tc', x: 355, y: 150, type: 'server', label: 'T-Consulting', sub: '2023', detail: 'Stage d’administration Linux, de juillet à septembre 2023.' },
+        { id: 'cite', x: 490, y: 150, type: 'building', label: 'Cité ministérielle', sub: '2023–2024', detail: 'Installation et configuration du réseau, de novembre 2023 à avril 2024.' },
+        { id: 'ade', x: 630, y: 150, type: 'firewall', label: 'ADE Technologie', sub: 'depuis 2025', sec: true, detail: 'Administration réseaux et sécurité : firewall, VLAN, trafic, services internes.' },
+        { id: 'diiage', x: 843, y: 150, type: 'school', label: 'DIIAGE', sub: 'depuis 2026', detail: 'Expert en architectures systèmes, réseaux et sécurité informatique, titre RNCP niveau 7.' },
+      ],
+      links: [['bac', 'pigier'], ['pigier', 'tc'], ['tc', 'cite'], ['cite', 'ade'], ['ade', 'diiage']],
     },
-    grid() {
-      const c = Math.ceil(Math.sqrt(N)), s = 40, p = [];
-      for (let i = 0; i < N; i++) {
-        const gx = i % c, gz = Math.floor(i / c);
-        p.push([(gx - (c - 1) / 2) * s, -30 + Math.sin(gx * 0.55) * Math.cos(gz * 0.45) * 26, (gz - (c - 1) / 2) * s]);
-      }
-      return p;
+
+    ade: {
+      h: 440,
+      zones: [
+        { x: 640, y: 110, w: 290, h: 100, label: 'DMZ' },
+        { x: 40, y: 326, w: 270, h: 104, label: 'VLAN 10, administration' },
+        { x: 345, y: 326, w: 270, h: 104, label: 'VLAN 20, utilisateurs' },
+        { x: 650, y: 326, w: 280, h: 104, label: 'VLAN 30, services internes' },
+      ],
+      nodes: [
+        { id: 'inet', x: 480, y: 52, type: 'cloud', label: 'Internet', detail: 'Trafic entrant non fiable.' },
+        { id: 'fw', x: 480, y: 160, type: 'firewall', label: 'fw-01', sub: 'filtrage', sec: true, detail: 'Le firewall applique les règles : il laisse passer le trafic autorisé et bloque le reste.' },
+        { id: 'web', x: 800, y: 160, type: 'server', label: 'srv-web', sub: 'services exposés', detail: 'Les services joignables depuis l’extérieur sont isolés dans une DMZ.' },
+        { id: 'core', x: 480, y: 262, type: 'switch', label: 'sw-core', sub: 'trunk 802.1Q', detail: 'Le cœur de réseau transporte les VLAN et sépare les usages.' },
+        { id: 'v10', x: 175, y: 376, type: 'pc', label: 'postes admin', detail: 'VLAN réservé à l’administration.' },
+        { id: 'v20', x: 480, y: 376, type: 'pc', label: 'postes', detail: 'VLAN des utilisateurs.' },
+        { id: 'v30', x: 790, y: 376, type: 'server', label: 'serveurs', detail: 'VLAN des services internes, accessible selon les règles.' },
+      ],
+      links: [['inet', 'fw', { blocked: true }], ['fw', 'web'], ['fw', 'core'], ['core', 'v10', { route: 'v' }], ['core', 'v20'], ['core', 'v30', { route: 'v' }]],
     },
-    cube() {
-      const c = Math.ceil(Math.cbrt(N)), s = 56, p = [];
-      for (let i = 0; i < N; i++) {
-        const x = i % c, y = Math.floor(i / c) % c, z = Math.floor(i / (c * c));
-        p.push([(x - (c - 1) / 2) * s, (y - (c - 1) / 2) * s, (z - (c - 1) / 2) * s]);
-      }
-      return p;
+
+    cite: {
+      h: 460,
+      zones: [
+        { x: 40, y: 290, w: 270, h: 152, label: 'Bâtiment A' },
+        { x: 345, y: 290, w: 270, h: 152, label: 'Bâtiment B' },
+        { x: 650, y: 290, w: 280, h: 152, label: 'Bâtiment C' },
+      ],
+      nodes: [
+        { id: 'inet', x: 480, y: 46, type: 'cloud', label: 'Internet' },
+        { id: 'rt', x: 480, y: 132, type: 'router', label: 'routeur', sub: 'accès Internet', detail: 'Sortie vers Internet pour l’ensemble de la cité.' },
+        { id: 'core', x: 480, y: 222, type: 'switch', label: 'sw-core', sub: 'local technique', detail: 'Cœur de réseau qui relie tous les bâtiments.' },
+        { id: 'swa', x: 175, y: 334, type: 'switch', label: 'sw-A', sub: 'accès', detail: 'Switch d’accès du bâtiment A.' },
+        { id: 'swb', x: 480, y: 334, type: 'switch', label: 'sw-B', sub: 'accès', detail: 'Switch d’accès du bâtiment B.' },
+        { id: 'swc', x: 790, y: 334, type: 'switch', label: 'sw-C', sub: 'accès', detail: 'Switch d’accès du bâtiment C.' },
+        { id: 'pa', x: 175, y: 408, type: 'pc', label: 'bureaux' },
+        { id: 'pb', x: 480, y: 408, type: 'pc', label: 'bureaux' },
+        { id: 'pc', x: 790, y: 408, type: 'pc', label: 'bureaux' },
+      ],
+      links: [['inet', 'rt'], ['rt', 'core'], ['core', 'swa', { route: 'v' }], ['core', 'swb'], ['core', 'swc', { route: 'v' }], ['swa', 'pa'], ['swb', 'pb'], ['swc', 'pc']],
+      compact: true,
     },
-    building() {
-      const pos = [[-180, -100], [0, -120], [180, -100], [-180, 100], [0, 120], [180, 100]];
-      const ring = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
-      const T = pos.length, w = 34, p = [];
-      for (let i = 0; i < N; i++) {
-        const t = i % T, k = Math.floor(i / T), f = Math.floor(k / ring.length), r = ring[k % ring.length];
-        const fh = t === 1 ? 40 : t === 4 ? 34 : 30;
-        p.push([pos[t][0] + r[0] * w, -170 + f * fh, pos[t][1] + r[1] * w]);
-      }
-      return p;
-    },
-    sphere() {
-      const p = [], r = 280, g = Math.PI * (3 - Math.sqrt(5));
-      for (let i = 0; i < N; i++) {
-        const y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - y * y), th = g * i;
-        p.push([Math.cos(th) * rr * r, y * r, Math.sin(th) * rr * r]);
-      }
-      return p;
-    },
-    torus() {
-      const rings = 32, per = Math.ceil(N / rings), R = 260, r = 78, p = [];
-      for (let i = 0; i < N; i++) {
-        const u = (2 * Math.PI * Math.floor(i / per)) / rings, v = (2 * Math.PI * (i % per)) / per + u * 0.5;
-        p.push([(R + r * Math.cos(v)) * Math.cos(u), r * Math.sin(v), (R + r * Math.cos(v)) * Math.sin(u)]);
-      }
-      return p;
-    },
-    labs() { // 4 baies de serveurs, une par lab
-      const centers = [[-170, 0, -170], [170, 0, -170], [-170, 0, 170], [170, 0, 170]];
-      const per = Math.ceil(N / 4), c = 4, s = 32, layers = Math.ceil(per / (c * c)), p = [];
-      for (let i = 0; i < N; i++) {
-        const g = i % 4, k = Math.floor(i / 4);
-        const x = k % c, z = Math.floor(k / c) % c, y = Math.floor(k / (c * c));
-        p.push([
-          centers[g][0] + (x - (c - 1) / 2) * s,
-          centers[g][1] + (y - (layers - 1) / 2) * s * 1.1,
-          centers[g][2] + (z - (c - 1) / 2) * s,
-        ]);
-      }
-      return p;
-    },
-    stack() { // 7 couches, comme le modèle OSI
-      const L = 7, per = Math.ceil(N / L), p = [];
-      for (let i = 0; i < N; i++) {
-        const l = Math.floor(i / per), k = i % per, a = (2 * Math.PI * k) / per + l * 0.2;
-        const r = 150 + l * 14;
-        p.push([Math.cos(a) * r, (l - (L - 1) / 2) * 68, Math.sin(a) * r]);
-      }
-      return p;
-    },
-    core() {
-      const p = [];
-      for (let i = 0; i < N; i++) {
-        const arm = i % 3, t = Math.pow(rnd(), 0.75), a = (arm * 2 * Math.PI) / 3 + t * 5.2 + (rnd() - 0.5) * 0.45;
-        const r = 26 + t * 400;
-        p.push([Math.cos(a) * r, (rnd() - 0.5) * 50 * (1 - t), Math.sin(a) * r]);
-      }
-      return p;
+
+    wgm: {
+      h: 470,
+      zones: [{ x: 30, y: 36, w: 600, h: 340, label: 'Réseau WiFi privé créé par le boîtier, sans internet' }],
+      nodes: [
+        { id: 'apc', x: 130, y: 120, type: 'pc', label: 'App Flutter', sub: 'PC du gérant', detail: 'Écrans gérant et admin, stockage local et journal d’audit.' },
+        { id: 'aph', x: 130, y: 280, type: 'phone', label: 'App Flutter', sub: 'téléphone', detail: 'La même application pilote les postes depuis un téléphone.' },
+        { id: 'esp', x: 450, y: 200, type: 'chip', label: 'Boîtier ESP32', sub: 'serveur HTTP, minuteur', detail: 'Firmware Arduino : serveur HTTP, minuteur par poste, reprise après coupure.' },
+        { id: 'rel', x: 450, y: 320, type: 'relays', label: '10 relais', sub: 'un par poste', detail: 'Chaque relais coupe l’alimentation d’un poste à la fin du temps payé.' },
+        { id: 'ps', x: 820, y: 110, type: 'console', label: 'PlayStation' },
+        { id: 'xb', x: 820, y: 230, type: 'console', label: 'Xbox' },
+        { id: 'gpc', x: 820, y: 350, type: 'pc', label: 'PC de jeu' },
+        { id: 'fake', x: 130, y: 425, type: 'script', label: 'Faux boîtier Python', sub: '', detail: 'Simule l’ESP32 avec ses tests, pour développer sans matériel.' },
+      ],
+      links: [
+        ['apc', 'esp', { route: 'h', label: 'HTTP + clé API', lx: 212, ly: 112 }],
+        ['aph', 'esp', { route: 'h' }],
+        ['esp', 'rel'],
+        ['rel', 'ps', { route: 'h', label: 'alimentation', lx: 732, ly: 103 }],
+        ['rel', 'xb', { route: 'h' }],
+        ['rel', 'gpc', { route: 'h' }],
+        ['fake', 'aph', { dashed: true, label: 'tests sans matériel', lx: 205, ly: 360 }],
+      ],
     },
   };
 
-  /* Mise en scène par forme : couleur, inclinaison, distance caméra, seuil des liens,
-     intensité des attaques, étiquettes réseau affichées sur certains nœuds. */
-  const LOOK = {
-    cloud:    { color: '#a9b8cc', tilt: 0.15, dist: 950,  thr: 105, threats: 1, labels: ['gw 10.0.0.1', 'dns', 'dhcp', '0.0.0.0/0', 'arp'] },
-    grid:     { color: '#ffb547', tilt: 0.62, dist: 880,  thr: 62,  threats: 1, labels: ['TCP/IP', 'DNS', 'DHCP', 'Gi0/1', 'CCNA'] },
-    cube:     { color: '#7cffb2', tilt: 0.45, dist: 1000, thr: 62,  threats: 1, labels: ['/etc', '/home', '/srv', 'apt', 'sudo'] },
-    building: { color: '#ff8a4c', tilt: 0.32, dist: 880,  thr: 52,  threats: 1, labels: ['bât-A', 'bât-B', 'sw-core', 'bât-C', 'uplink'] },
-    sphere:   { color: '#5ad1ff', tilt: 0.2,  dist: 900,  thr: 78,  threats: 9, labels: ['fw-01', 'VLAN 10', 'VLAN 20', 'VLAN 30', 'DMZ'] },
-    torus:    { color: '#a58bff', tilt: 1.0,  dist: 880,  thr: 70,  threats: 2, labels: ['Azure', 'DIIAGE', 'RNCP 7', 'Dijon', 'Cisco'] },
-    labs:     { color: '#ff5f7e', tilt: 0.55, dist: 950,  thr: 46,  threats: 2, labels: ['pve-01', 'zabbix', 'docker', 'nginx', 'esp32-wgm'] },
-    stack:    { color: '#ffd166', tilt: 0.42, dist: 980,  thr: 72,  threats: 1, labels: ['L1 physique', 'L2 liaison', 'L3 réseau', 'L4 transport', 'L7 application'] },
-    core:     { color: '#ffb547', tilt: 0.95, dist: 820,  thr: 58,  threats: 0, labels: ['votre équipe', 'stage', 'mars 2027', 'infra', 'SYN/ACK'] },
+  /* ---------- Construction SVG ---------- */
+  const el = (tag, attrs = {}, html) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (html != null) n.innerHTML = html;
+    return n;
   };
-  const SIDE = { left: 1, right: -1, center: 0 };
 
-  const chapters = sections.map((s) => {
-    const name = s.dataset.shape;
-    const look = LOOK[name];
-    return { name, pts: SHAPES[name](), rgb: hex(look.color), ...look, side: SIDE[s.dataset.side] ?? 0 };
-  });
-
-  const delay = Float32Array.from({ length: N }, () => rnd());
-  const phase = Float32Array.from({ length: N }, () => rnd() * Math.PI * 2);
-  const RX = new Float32Array(N), RY = new Float32Array(N), RZ = new Float32Array(N);
-  const PX = new Float32Array(N), PY = new Float32Array(N), PS = new Float32Array(N);
-  const nbr = Array.from({ length: N }, () => []);
-  const BUCKETS = 6;
-  const buckets = Array.from({ length: BUCKETS }, () => []);
-  const LABEL_IDX = [11, 67, 129, 181, 243].map((i) => i % N);
-
-  /* Paquets légitimes */
-  const PACKETS = reduceMotion ? 10 : 34;
-  const packets = Array.from({ length: PACKETS }, () => ({
-    a: (Math.random() * N) | 0, b: (Math.random() * N) | 0, t: Math.random(), v: 0.012 + Math.random() * 0.02,
-  }));
-
-  /* Menaces : paquets hostiles venus de l'extérieur, bloqués à l'arrivée */
-  const THREATS = 10;
-  function spawnThreat(t) {
-    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), R = 950;
-    t.sx = R * Math.sin(ph) * Math.cos(th); t.sy = R * Math.cos(ph) * 0.6; t.sz = R * Math.sin(ph) * Math.sin(th);
-    t.target = (Math.random() * N) | 0;
-    t.t = -Math.random() * 1.2;
-    t.v = 0.007 + Math.random() * 0.006;
-    return t;
+  function route(a, b, dir) {
+    if (a.x === b.x || a.y === b.y) return [[a.x, a.y], [b.x, b.y]];
+    // Coude orthogonal, comme sur un schéma réseau
+    if (dir === 'v' || (dir !== 'h' && Math.abs(b.y - a.y) >= Math.abs(b.x - a.x) * 0.35)) {
+      const my = (a.y + b.y) / 2;
+      return [[a.x, a.y], [a.x, my], [b.x, my], [b.x, b.y]];
+    }
+    const mx = (a.x + b.x) / 2;
+    return [[a.x, a.y], [mx, a.y], [mx, b.y], [b.x, b.y]];
   }
-  const threats = Array.from({ length: THREATS }, () => spawnThreat({}));
-  const bursts = [];
-  let drops = 0;
-
-  /* Poussière de fond (effet de vitesse pendant la plongée) */
-  const DUST = reduceMotion ? 0 : 240;
-  const dust = Array.from({ length: DUST }, () => [(Math.random() - 0.5) * 2800, (Math.random() - 0.5) * 1800, Math.random() * 3200]);
-
-  /* ---------- Taille / ancres ---------- */
-  let W = 0, H = 0, DPR = 1, anchors = [], maxScroll = 1;
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = W * DPR; canvas.height = H * DPR;
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    computeAnchors();
-  }
-  function computeAnchors() {
-    maxScroll = Math.max(1, document.documentElement.scrollHeight - H);
-    anchors = sections.map((s) => clamp(s.offsetTop + s.offsetHeight / 2 - H / 2, 0, maxScroll));
-    anchors[0] = 0;
-    anchors[anchors.length - 1] = maxScroll;
-  }
-  window.addEventListener('resize', resize);
-  window.addEventListener('load', computeAnchors);
-  if (document.fonts) document.fonts.ready.then(computeAnchors);
-
-  /* ---------- Souris ---------- */
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  window.addEventListener('pointermove', (e) => {
-    mouse.tx = (e.clientX / W) * 2 - 1;
-    mouse.ty = (e.clientY / H) * 2 - 1;
-  }, { passive: true });
-
-  /* ---------- Flux de logs (décoratif, généré selon le chapitre) ---------- */
-  const lan = () => `10.0.${pick([10, 20, 30])}.${ri(2, 254)}`;
-  const wan = () => `${ri(23, 213)}.${ri(0, 255)}.${ri(0, 255)}.${ri(1, 254)}`;
-  const LOGS = {
-    cloud: [
-      () => `[arp] who-has ${lan()} tell 10.0.0.1`,
-      () => `[dhcp] DHCPACK ${lan()} bail 86400 s`,
-      () => `[dns] A portfolio.local → résolu`,
-      () => `[net] lien ${lan()} ↔ ${lan()} établi`,
-    ],
-    grid: [
-      () => `[cisco] interface Gi0/${ri(1, 24)} changed state to up`,
-      () => `[icmp] ping ${lan()} : 64 octets ttl=64 ${ri(1, 9)} ms`,
-      () => `[route] 10.0.${ri(10, 40)}.0/24 via 10.0.0.1`,
-      () => `[dns] PTR ${lan()} → ok`,
-    ],
-    cube: [
-      () => `$ systemctl status nginx → active (running)`,
-      () => `$ useradd -m -s /bin/bash user${ri(10, 99)}`,
-      () => `$ apt upgrade → ${ri(2, 40)} paquets à jour`,
-      () => `$ chmod 750 /srv/partage`,
-      () => `$ df -h / → ${ri(20, 60)}% utilisé`,
-    ],
-    building: [
-      () => `[sw-étage-${ri(1, 6)}] port ${ri(1, 48)} link up 1000 Mb/s`,
-      () => `[vlan] bât-${pick(['A', 'B', 'C'])} → VLAN ${pick([10, 20, 30])} assigné`,
-      () => `[stp] sw-core élu root bridge`,
-      () => `[uplink] bât-${pick(['A', 'B', 'C'])} ↔ sw-core OK`,
-    ],
-    sphere: [
-      () => `[fw-01] DROP tcp ${wan()}:${ri(1024, 65000)} → 10.0.10.5:22`,
-      () => `[fw-01] ACCEPT tcp ${lan()} → 10.0.20.10:443`,
-      () => `[fw-01] DROP udp ${wan()} → 10.0.30.${ri(2, 254)}:${pick([23, 445, 3389])}`,
-      () => `[acl] VLAN 20 → VLAN 30 refusé`,
-      () => `[ids] scan de ports bloqué depuis ${wan()}`,
-    ],
-    torus: [
-      () => `[azure] déploiement rg-lab-${ri(1, 9)} réussi`,
-      () => `[devops] pipeline #${ri(100, 999)} · build ✓ · tests ✓`,
-      () => `[diiage] projet infra · jalon ${ri(1, 6)} validé`,
-      () => `[cisco] module cybersécurité ✓`,
-    ],
-    labs: [
-      () => `[pve-01] VM ${ri(100, 120)} démarrée`,
-      () => `[zabbix] srv-${ri(1, 9)} disponible · CPU ${ri(3, 40)}%`,
-      () => `[docker] conteneur nginx healthy`,
-      () => `[wgm] /activate poste ${ri(1, 10)} → relais ON`,
-      () => `[wgm] temps écoulé · poste ${ri(1, 10)} coupé`,
-    ],
-    stack: [
-      () => { const l = ri(1, 7); return `[L${l}] ${['Physique', 'Liaison', 'Réseau', 'Transport', 'Session', 'Présentation', 'Application'][l - 1]} ✓`; },
-      () => `[tcp] SYN → SYN/ACK → ACK`,
-      () => `[tls] handshake ${lan()}:443 ✓`,
-    ],
-    core: [
-      () => `[stage] disponibilité : mars 2027`,
-      () => `[tcp] SYN → votre équipe…`,
-      () => `[rh] en attente de réponse ▌`,
-      () => `[mail] gnacadjaemeraude18@gmail.com prêt`,
-    ],
-  };
-  const MAX_LOG = 7;
-  function pushLog(text, cls = '') {
-    if (!logEl) return;
-    const line = document.createElement('p');
-    const ts = new Date().toTimeString().slice(0, 8);
-    if (!cls) cls = /DROP|refusé|bloqué/.test(text) ? 'bad' : /ACCEPT|✓|OK|ok|up|healthy|réussi|ON/.test(text) ? 'good' : '';
-    line.className = cls;
-    line.textContent = `${ts}  ${text}`;
-    logEl.appendChild(line);
-    while (logEl.children.length > MAX_LOG) logEl.firstElementChild.remove();
-  }
-  let nextLog = 400;
-
-  /* ---------- Interface ---------- */
-  let active = -1;
-  function setActive(i) {
-    if (i === active) return;
-    const first = active === -1;
-    active = i;
-    railLinks.forEach((a, k) => a.classList.toggle('active', k === i));
-    chapterLabel.textContent = String(i).padStart(2, '0') + ' / ' + String(sections.length - 1).padStart(2, '0');
-    root.style.setProperty('--accent', LOOK[chapters[i].name].color);
-    if (!first) pushLog(`── connexion chapitre ${String(i).padStart(2, '0')} · ${titles[i]}`, 'sys');
+  const polyLen = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+  function pointAt(pts, t) {
+    let d = t * polyLen(pts);
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const seg = Math.hypot(x1 - x0, y1 - y0);
+      if (d <= seg) { const f = seg ? d / seg : 0; return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]; }
+      d -= seg;
+    }
+    return pts[pts.length - 1];
   }
 
-  /* Grands numéros de chapitre en arrière-plan */
-  const ghosts = sections.slice(1).map((s, n) => {
-    const g = document.createElement('span');
-    g.className = 'ghost-no';
-    g.setAttribute('aria-hidden', 'true');
-    g.textContent = String(n + 1).padStart(2, '0');
-    s.appendChild(g);
-    return { s, g };
-  });
-
-  /* ---------- Boucle de rendu ---------- */
-  let smooth = window.scrollY, last = performance.now(), clock = 0;
-  let fpsFrames = 0, fpsTime = 0, fps = 60, linkCount = 0, teleTimer = 0;
-
-  function frame(now) {
-    const dt = Math.min(50, now - last); last = now;
-    if (!reduceMotion) clock += dt;
-
-    const target = window.scrollY;
-    smooth += (target - smooth) * (reduceMotion ? 1 : 1 - Math.pow(0.0015, dt / 1000));
-    progressBar.style.width = (clamp(target / maxScroll, 0, 1) * 100).toFixed(2) + '%';
-
-    // Segment courant entre deux chapitres
-    let i = 0;
-    while (i < anchors.length - 2 && smooth >= anchors[i + 1]) i++;
-    const span = Math.max(1, anchors[i + 1] - anchors[i]);
-    const raw = clamp((smooth - anchors[i]) / span, 0, 1);
-    const tt = clamp((raw - 0.18) / 0.64, 0, 1);
-    const e = ease(tt);
-    const A = chapters[i], B = chapters[i + 1];
-    setActive(tt > 0.5 ? i + 1 : i);
-    const cur = chapters[active];
-
-    // Intensité de la plongée : maximale au milieu d'une transition
-    const warp = reduceMotion ? 0 : Math.sin(tt * Math.PI);
-
-    const tilt = lerp(A.tilt, B.tilt, e);
-    const dist = lerp(A.dist, B.dist, e) - warp * 430;
-    const thr = lerp(A.thr, B.thr, e);
-    const rgb = [0, 1, 2].map((k) => Math.round(lerp(A.rgb[k], B.rgb[k], e)));
-    const col = `${rgb[0]},${rgb[1]},${rgb[2]}`;
-    const small = W < 900;
-    const offX = small ? 0 : lerp(A.side, B.side, e) * W * 0.2;
-    const k = (Math.min(W, H) / 880) * (small ? 1.05 : 1);
-
-    mouse.x += (mouse.tx - mouse.x) * 0.05;
-    mouse.y += (mouse.ty - mouse.y) * 0.05;
-    const rotY = clock * 0.00007 + smooth * 0.00042 + mouse.x * 0.35;
-    const rotX = tilt + mouse.y * 0.14;
-    const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
-    const fov = 800;
-    const breathe = reduceMotion ? 0 : 5;
-    const cxs = W / 2 + offX, cys = H / 2;
-
-    const rot = (x, y, z) => {
-      const X = x * cy - z * sy;
-      const Z1 = x * sy + z * cy;
-      return [X, y * cx - Z1 * sx, y * sx + Z1 * cx];
-    };
-
-    // Morphing + projection
-    for (let j = 0; j < N; j++) {
-      const s = ease(clamp(tt * 1.6 - delay[j] * 0.6, 0, 1));
-      const a = A.pts[j], b = B.pts[j];
-      const lift = Math.sin(s * Math.PI) * 60 * (delay[j] - 0.5);
-      const x = lerp(a[0], b[0], s) + Math.sin(clock * 0.0007 + phase[j]) * breathe;
-      const y = lerp(a[1], b[1], s) + Math.cos(clock * 0.0006 + phase[j]) * breathe + lift;
-      const z = lerp(a[2], b[2], s);
-      const r = rot(x, y, z);
-      RX[j] = r[0]; RY[j] = r[1]; RZ[j] = r[2];
-      const p = fov / Math.max(r[2] + dist, 70);
-      PS[j] = p;
-      PX[j] = cxs + r[0] * p * k;
-      PY[j] = cys - r[1] * p * k;
-    }
-
-    ctx.clearRect(0, 0, W, H);
-
-    // Halo
-    const g = ctx.createRadialGradient(cxs, cys, 0, cxs, cys, Math.max(W, H) * 0.6);
-    g.addColorStop(0, `rgba(${col},${0.06 + warp * 0.05})`);
-    g.addColorStop(1, 'rgba(5,7,11,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    // Poussière / traînées de vitesse
-    if (DUST) {
-      const camZ = smooth * 0.9 + clock * 0.03;
-      ctx.strokeStyle = `rgba(${col},${0.18 + warp * 0.3})`;
-      ctx.fillStyle = `rgba(${col},0.35)`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let d = 0; d < DUST; d++) {
-        const q = dust[d];
-        const zz = (((q[2] - camZ) % 3200) + 3200) % 3200 + 40;
-        const p = 520 / zz;
-        const x1 = W / 2 + q[0] * p, y1 = H / 2 + q[1] * p;
-        if (warp > 0.08) {
-          const p2 = 520 / (zz + 40 + warp * 520);
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(W / 2 + q[0] * p2, H / 2 + q[1] * p2);
-        } else {
-          ctx.rect(x1, y1, Math.max(0.6, p * 1.4), Math.max(0.6, p * 1.4));
-        }
-      }
-      if (warp > 0.08) ctx.stroke(); else ctx.fill();
-    }
-
-    // Liens
-    const thr2 = thr * thr;
-    for (let b = 0; b < BUCKETS; b++) buckets[b].length = 0;
-    for (let j = 0; j < N; j++) nbr[j].length = 0;
-    linkCount = 0;
-    for (let j = 0; j < N; j++) {
-      const xj = RX[j], yj = RY[j], zj = RZ[j];
-      for (let l = j + 1; l < N; l++) {
-        const dx = xj - RX[l], dy = yj - RY[l], dz = zj - RZ[l];
-        const d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 < thr2) {
-          nbr[j].push(l); nbr[l].push(j);
-          linkCount++;
-          const depth = clamp((PS[j] + PS[l]) * 0.5 - 0.45, 0, 1);
-          const strength = (1 - Math.sqrt(d2) / thr) * depth;
-          buckets[Math.min(BUCKETS - 1, (strength * BUCKETS) | 0)].push(j, l);
-        }
-      }
-    }
-    ctx.lineWidth = 1;
-    for (let b = 0; b < BUCKETS; b++) {
-      const list = buckets[b];
-      if (!list.length) continue;
-      ctx.strokeStyle = `rgba(${col},${(0.04 + (b / BUCKETS) * 0.42).toFixed(3)})`;
-      ctx.beginPath();
-      for (let q = 0; q < list.length; q += 2) {
-        ctx.moveTo(PX[list[q]], PY[list[q]]);
-        ctx.lineTo(PX[list[q + 1]], PY[list[q + 1]]);
-      }
-      ctx.stroke();
-    }
-
-    // Nœuds
-    ctx.fillStyle = `rgb(${col})`;
-    for (let j = 0; j < N; j++) {
-      const p = PS[j];
-      ctx.globalAlpha = clamp(p - 0.35, 0.12, 1);
-      ctx.beginPath();
-      ctx.arc(PX[j], PY[j], Math.max(0.6, 1.6 * p * k), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Étiquettes réseau (masquées pendant la plongée)
-    const labelAlpha = clamp(1 - warp * 1.8, 0, 1);
-    if (labelAlpha > 0.02) {
-      ctx.font = `${Math.round(10 * Math.max(0.9, k))}px "JetBrains Mono", ui-monospace, monospace`;
-      ctx.textBaseline = 'middle';
-      cur.labels.forEach((txt, n) => {
-        const j = LABEL_IDX[n];
-        const p = PS[j];
-        if (p < 0.55) return; // nœud trop loin, derrière
-        const x = PX[j], y = PY[j];
-        ctx.globalAlpha = labelAlpha * clamp(p - 0.4, 0.3, 1);
-        ctx.strokeStyle = `rgb(${col})`;
-        ctx.strokeRect(x - 5, y - 5, 10, 10);
-        ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 16, y - 14); ctx.lineTo(x + 22, y - 14); ctx.stroke();
-        const tw = ctx.measureText(txt).width;
-        ctx.fillStyle = 'rgba(5,7,11,0.75)';
-        ctx.fillRect(x + 22, y - 22, tw + 10, 16);
-        ctx.fillStyle = `rgb(${col})`;
-        ctx.fillText(txt, x + 27, y - 14);
-      });
-      ctx.globalAlpha = 1;
-    }
-
-    // Paquets légitimes
-    const speed = reduceMotion ? 0.4 : 1;
-    for (const pk of packets) {
-      pk.t += pk.v * (dt / 16) * speed;
-      if (pk.t >= 1) {
-        pk.a = pk.b;
-        const nb = nbr[pk.a];
-        pk.b = nb.length ? nb[(Math.random() * nb.length) | 0] : (Math.random() * N) | 0;
-        pk.t = 0;
-      }
-      const x = lerp(PX[pk.a], PX[pk.b], pk.t), y = lerp(PY[pk.a], PY[pk.b], pk.t);
-      const p = lerp(PS[pk.a], PS[pk.b], pk.t);
-      ctx.fillStyle = `rgb(${col})`;
-      ctx.globalAlpha = clamp(p - 0.3, 0.15, 1) * 0.28;
-      ctx.beginPath(); ctx.arc(x, y, 7 * p * k, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = clamp(p - 0.3, 0.2, 1);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(x, y, 1.7 * p * k, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Menaces : arrivent de l'extérieur et sont bloquées (DROP)
-    const activeThreats = Math.round(lerp(A.threats, B.threats, e));
-    const proj = (r) => { const p = fov / Math.max(r[2] + dist, 70); return [cxs + r[0] * p * k, cys - r[1] * p * k, p]; };
-    for (let n = 0; n < THREATS; n++) {
-      const th = threats[n];
-      if (n >= activeThreats && th.t <= 0) continue;
-      th.t += th.v * (dt / 16) * speed;
-      if (th.t <= 0) continue;
-      const tj = th.target;
-      const start = rot(th.sx, th.sy, th.sz);
-      const f = Math.min(th.t, 1);
-      const head = proj([lerp(start[0], RX[tj], f), lerp(start[1], RY[tj], f), lerp(start[2], RZ[tj], f)]);
-      const tf = Math.max(0, f - 0.12);
-      const tail = proj([lerp(start[0], RX[tj], tf), lerp(start[1], RY[tj], tf), lerp(start[2], RZ[tj], tf)]);
-      const grad = ctx.createLinearGradient(tail[0], tail[1], head[0], head[1]);
-      grad.addColorStop(0, 'rgba(255,59,92,0)');
-      grad.addColorStop(1, 'rgba(255,59,92,0.9)');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(head[0], head[1]); ctx.stroke();
-      ctx.fillStyle = '#ff3b5c';
-      ctx.beginPath(); ctx.arc(head[0], head[1], 2.2 * head[2] * k, 0, Math.PI * 2); ctx.fill();
-      if (th.t >= 1) {
-        bursts.push({ x: head[0], y: head[1], age: 0 });
-        drops++;
-        spawnThreat(th);
-        if (n >= activeThreats) th.t = -99; // en veille
-      }
-    }
-    // Réveil des menaces en veille quand le chapitre en demande
-    for (let n = 0; n < activeThreats; n++) if (threats[n].t < -2) threats[n].t = -Math.random();
-
-    // Impacts bloqués
-    ctx.lineWidth = 1;
-    ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
-    for (let b = bursts.length - 1; b >= 0; b--) {
-      const bu = bursts[b];
-      bu.age += dt;
-      const t = bu.age / 900;
-      if (t >= 1) { bursts.splice(b, 1); continue; }
-      ctx.globalAlpha = 1 - t;
-      ctx.strokeStyle = '#ff3b5c';
-      ctx.beginPath(); ctx.arc(bu.x, bu.y, 4 + t * 26, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#ff3b5c';
-      ctx.fillText('DROP', bu.x + 8, bu.y - 10 - t * 12);
-    }
-    ctx.globalAlpha = 1;
-
-    // Numéros fantômes en parallaxe
-    for (const { s, g } of ghosts) {
-      const r = s.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > H + 200) continue;
-      g.style.transform = `translate3d(0, ${((r.top + r.height / 2 - H / 2) * -0.35).toFixed(1)}px, 0)`;
-    }
-
-    // Logs + télémétrie
-    nextLog -= dt * (reduceMotion ? 0.5 : 1);
-    if (nextLog <= 0) { pushLog(pick(LOGS[cur.name])()); nextLog = 650 + Math.random() * 900; }
-    fpsFrames++; fpsTime += dt;
-    if (fpsTime >= 500) { fps = Math.round((fpsFrames * 1000) / fpsTime); fpsFrames = 0; fpsTime = 0; }
-    teleTimer -= dt;
-    if (telemetry && teleTimer <= 0) {
-      telemetry.innerHTML =
-        `<span>NŒUDS <b>${N}</b></span><span>LIENS <b>${linkCount}</b></span>` +
-        `<span>PAQUETS <b>${PACKETS}</b></span><span class="t-bad">DROP <b>${drops}</b></span><span>${fps} FPS</span>`;
-      teleTimer = 250;
-    }
-
-    requestAnimationFrame(frame);
+  const tip = document.getElementById('tip');
+  function showTip(node, g) {
+    if (!node.detail) return;
+    tip.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = node.label;
+    tip.append(b, document.createTextNode(node.detail));
+    tip.hidden = false;
+    const r = g.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 10;
+    if (y < 8) y = r.bottom + 10;
+    tip.style.left = clamp(x, 8, innerWidth - tw - 8) + 'px';
+    tip.style.top = y + 'px';
   }
+  const hideTip = () => { tip.hidden = true; };
+  window.addEventListener('scroll', hideTip, { passive: true });
 
-  /* ---------- Texte qui se « décode » ---------- */
-  const GLYPHS = '!<>-_\\/[]{}=+*^?#01ABCDEF';
-  function scramble(el, dur = 900) {
-    if (reduceMotion || !el) return;
-    const text = el.dataset.text || (el.dataset.text = el.textContent);
-    if (!el.hasAttribute('aria-label') && el.tagName !== 'SPAN') el.setAttribute('aria-label', text);
-    const start = performance.now();
-    const tick = (now) => {
-      const p = clamp((now - start) / dur, 0, 1);
-      const n = Math.floor(p * text.length);
-      let out = text.slice(0, n);
-      for (let c = n; c < text.length; c++) out += text[c] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      el.textContent = out;
-      if (p < 1) requestAnimationFrame(tick); else el.textContent = text;
-    };
-    requestAnimationFrame(tick);
-  }
+  const figures = [];
 
-  /* ---------- Apparition des cartes ---------- */
-  document.querySelectorAll('.card').forEach((card) => {
-    card.querySelectorAll('.timeline li, .tags li, .stack-col, .offer > div, .lab').forEach((el, n) => el.style.setProperty('--i', n));
-  });
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const card = en.target;
-      card.classList.add('in');
-      scramble(card.querySelector('h2'), 800);
-      scramble(card.querySelector('.chapter-no'), 600);
-      setTimeout(() => card.classList.add('live'), 1200);
-      io.unobserve(card);
+  function build(host) {
+    const spec = DIAGRAMS[host.dataset.diagram];
+    if (!spec) return;
+    const caption = host.parentElement.querySelector('figcaption');
+    const svg = el('svg', { viewBox: `0 0 960 ${spec.h}`, class: 'dg', role: 'img', 'aria-label': caption ? caption.textContent : '' });
+
+    // Fond quadrillé, comme une feuille de schéma
+    const pid = 'grid-' + host.dataset.diagram;
+    svg.append(el('defs', {}, `<pattern id="${pid}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#E9EFF6" stroke-width="1"/></pattern>`));
+    svg.append(el('rect', { width: 960, height: spec.h, fill: `url(#${pid})` }));
+
+    const byId = Object.fromEntries(spec.nodes.map((n) => [n.id, n]));
+    const gZones = el('g'), gLinks = el('g'), gLabels = el('g'), gPackets = el('g'), gNodes = el('g');
+    svg.append(gZones, gLinks, gPackets, gNodes, gLabels);
+
+    const zones = spec.zones.map((z) => {
+      const g = el('g', { class: 'zone' });
+      g.append(el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 6 }));
+      const t = el('text', { x: z.x + 12, y: z.y + 20 });
+      t.textContent = z.label;
+      g.append(t);
+      gZones.append(g);
+      return g;
     });
-  }, { threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.card').forEach((c) => io.observe(c));
 
-  /* ---------- Cartes : inclinaison 3D + reflet qui suit la souris ---------- */
-  if (finePointer && !reduceMotion) {
-    let tiltCard = null;
-    document.addEventListener('pointermove', (ev) => {
-      const card = ev.target.closest ? ev.target.closest('.card.live') : null;
-      if (card !== tiltCard) {
-        if (tiltCard) { tiltCard.style.setProperty('--rx', '0deg'); tiltCard.style.setProperty('--ry', '0deg'); }
-        tiltCard = card;
+    // Ordre d'apparition : un nœud apparaît quand le premier lien qui l'atteint est tracé
+    const order = {};
+    order[spec.links[0][0]] = 0;
+    spec.links.forEach(([a, b], i) => {
+      if (order[a] == null) order[a] = i;
+      if (order[b] == null) order[b] = i + 1;
+    });
+
+    const links = spec.links.map(([a, b, opt = {}], i) => {
+      const pts = route(byId[a], byId[b], opt.route);
+      const d = 'M' + pts.map((p) => p.join(' ')).join('L');
+      const path = el('path', { d, class: 'link' + (opt.dashed ? ' dashed' : ''), pathLength: 1 });
+      if (!opt.dashed) { path.style.strokeDasharray = '1'; path.style.strokeDashoffset = '1'; }
+      gLinks.append(path);
+      let label = null;
+      if (opt.label) {
+        label = el('text', { x: opt.lx, y: opt.ly, class: 'link-label', 'text-anchor': 'middle' });
+        label.textContent = opt.label;
+        gLabels.append(label);
       }
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
-      card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-      card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-      card.style.setProperty('--rx', ((0.5 - y) * 3).toFixed(2) + 'deg');
-      card.style.setProperty('--ry', ((x - 0.5) * 4).toFixed(2) + 'deg');
-    }, { passive: true });
+      return { i, pts, path, label, opt, len: polyLen(pts) };
+    });
+
+    const nodes = spec.nodes.map((n) => {
+      const g = el('g', { class: 'node' + (n.sec ? ' sec' : ''), transform: `translate(${n.x} ${n.y})` });
+      if (n.detail) { g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', `${n.label}. ${n.detail}`); }
+      g.append(el('g', { class: 'icon' }, ICONS[n.type] || ICONS.server));
+      const off = spec.compact ? 32 : 38;
+      const t1 = el('text', { class: 'n-label', y: off }); t1.textContent = n.label; g.append(t1);
+      if (n.sub) { const t2 = el('text', { class: 'n-sub', y: off + 14 }); t2.textContent = n.sub; g.append(t2); }
+      g.style.transition = 'opacity .35s ease';
+      g.addEventListener('pointerenter', () => showTip(n, g));
+      g.addEventListener('pointerleave', hideTip);
+      g.addEventListener('focus', () => showTip(n, g));
+      g.addEventListener('blur', hideTip);
+      gNodes.append(g);
+      return { g, order: order[n.id] ?? 0 };
+    });
+
+    host.append(svg);
+    // Sur petit écran, le schéma défile horizontalement : on le centre au départ
+    requestAnimationFrame(() => { host.scrollLeft = (host.scrollWidth - host.clientWidth) / 2; });
+    figures.push({ host, spec, svg, zones, links, nodes, gPackets, progress: 0, shown: -1, packets: [], autoplay: host.hasAttribute('data-autoplay'), start: 0 });
   }
 
-  /* ---------- Curseur viseur ---------- */
-  const cursor = document.getElementById('cursor');
-  const cursorDot = document.getElementById('cursorDot');
-  if (finePointer && cursor && cursorDot) {
-    root.classList.add('has-cursor');
-    const label = cursor.querySelector('span');
-    let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
-    window.addEventListener('pointermove', (ev) => {
-      tx = ev.clientX; ty = ev.clientY;
-      cursorDot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-      const target = ev.target.closest ? ev.target.closest('a, button') : null;
-      cursor.classList.toggle('hover', !!target);
-      label.textContent = target
-        ? (target.dataset.cursor || (target.tagName === 'BUTTON' ? 'copier' : 'ouvrir'))
-        : `x:${String(Math.round(tx)).padStart(4, '0')} y:${String(Math.round(ty)).padStart(4, '0')}`;
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => cursor.classList.add('gone'));
-    document.addEventListener('pointerenter', () => cursor.classList.remove('gone'));
-    const follow = () => {
-      cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22;
-      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      requestAnimationFrame(follow);
-    };
-    requestAnimationFrame(follow);
+  /* ---------- Tracé ---------- */
+  function render(f, p) {
+    if (p <= f.shown) return;
+    f.shown = p;
+    const L = f.links.length;
+    const steps = p * (L + 0.6);
+    f.zones.forEach((z) => { z.style.opacity = clamp(p * 4, 0, 1); });
+    f.links.forEach((lk) => {
+      const lp = clamp(steps - lk.i, 0, 1);
+      if (lk.opt.dashed) lk.path.style.opacity = lp;
+      else lk.path.style.strokeDashoffset = String(1 - lp);
+      if (lk.label) lk.label.style.opacity = lp >= 1 ? 1 : 0;
+    });
+    f.nodes.forEach((n) => { n.g.style.opacity = steps >= n.order ? 1 : 0; });
+    if (p >= 1 && !f.live && !reduceMotion) startPackets(f);
   }
 
-  /* ---------- Copier l'e-mail ---------- */
-  const copyBtn = document.getElementById('copyMail');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      const original = copyBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(copyBtn.dataset.mail);
-        copyBtn.textContent = 'Adresse copiée ✓';
-      } catch {
-        copyBtn.textContent = copyBtn.dataset.mail;
+  /* ---------- Paquets ---------- */
+  function startPackets(f) {
+    f.live = true;
+    f.links.forEach((lk) => {
+      if (lk.opt.dashed) return;
+      const n = lk.opt.blocked ? 2 : 1;
+      for (let k = 0; k < n; k++) {
+        const c = el('circle', { r: 3.2, class: 'packet' + (lk.opt.blocked ? ' bad' : '') });
+        c.style.opacity = '0';
+        f.gPackets.append(c);
+        f.packets.push({ lk, c, t: -Math.random() * 1.5 - k * 0.8, dir: Math.random() < 0.5 ? 1 : -1, speed: 0.09 + Math.random() * 0.05 });
       }
-      copyBtn.classList.add('copied');
-      setTimeout(() => { copyBtn.textContent = original; copyBtn.classList.remove('copied'); }, 1800);
     });
   }
 
-  /* ---------- Démarrage ---------- */
-  resize();
-  setActive(0);
-  requestAnimationFrame(frame);
-
-  const boot = document.getElementById('boot');
-  const start = () => {
-    boot.classList.add('done');
-    document.body.classList.add('ready');
-    document.querySelectorAll('.intro .scramble').forEach((el, n) => setTimeout(() => scramble(el, 1000), 150 + n * 180));
-    pushLog('[sys] interfaces up · firewall actif · connexion établie', 'sys');
-  };
-  if (reduceMotion || sessionStorage.getItem('booted')) {
-    boot.style.transition = 'none';
-    start();
-  } else {
-    sessionStorage.setItem('booted', '1');
-    setTimeout(start, 1900);
+  function tickPackets(f, dt) {
+    for (const pk of f.packets) {
+      pk.t += (pk.speed * dt) / pk.lk.len;
+      if (pk.t < 0) continue;
+      const blocked = pk.lk.opt.blocked;
+      const end = blocked ? 0.86 : 1;
+      if (pk.t >= end) {
+        if (blocked) flashBlock(f, pointAt(pk.lk.pts, end));
+        pk.t = -0.4 - Math.random() * 1.6;
+        pk.dir = blocked ? 1 : (Math.random() < 0.5 ? 1 : -1);
+        pk.c.style.opacity = '0';
+        continue;
+      }
+      const t = pk.dir === 1 || blocked ? pk.t : 1 - pk.t;
+      const [x, y] = pointAt(pk.lk.pts, t);
+      pk.c.setAttribute('cx', x.toFixed(1));
+      pk.c.setAttribute('cy', y.toFixed(1));
+      pk.c.style.opacity = '1';
+    }
   }
+
+  function flashBlock(f, [x, y]) {
+    const g = el('g', { transform: `translate(${x} ${y})` });
+    g.append(el('path', { d: 'M-5-5L5 5M5-5-5 5', class: 'blocked' }));
+    f.gPackets.append(g);
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => g.remove();
+  }
+
+  /* ---------- Boucle ---------- */
+  document.querySelectorAll('[data-diagram]').forEach(build);
+
+  let last = performance.now();
+  const t0 = last;
+  function loop(now) {
+    const dt = Math.min(64, now - last); last = now;
+    const H = innerHeight;
+    for (const f of figures) {
+      let p;
+      if (reduceMotion) p = 1;
+      else if (f.autoplay) p = clamp((now - t0 - 250) / 2200, 0, 1);
+      else {
+        const r = f.host.getBoundingClientRect();
+        p = clamp((H * 0.92 - r.top) / (r.height * 0.85 + H * 0.15), 0, 1);
+      }
+      render(f, p);
+      if (f.live) {
+        const r = f.host.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < H) tickPackets(f, dt);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ---------- Sommaire : section en cours ---------- */
+  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const targets = tocLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function updateToc() {
+    let current = targets[0];
+    for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.35) current = t;
+    tocLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+  }
+  window.addEventListener('scroll', updateToc, { passive: true });
+  updateToc();
 })();
