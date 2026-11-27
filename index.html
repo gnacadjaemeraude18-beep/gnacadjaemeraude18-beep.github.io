@@ -5,19 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Léonce Emeraude Godwin K Gnacadja, systèmes, réseaux et sécurité</title>
   <meta name="description" content="Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE, de Cotonou à Dijon. Recherche un stage de 4 mois en infrastructure à partir de mars 2027.">
-  <meta name="theme-color" content="#F2F4F1">
+  <meta name="theme-color" content="#0F1E28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=20">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "d3-geo": "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm",
+        "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
+      }
+    }
+  </script>
 </head>
 <body>
-  <a class="skip" href="#parcours">Aller au parcours</a>
+  <a class="skip" href="#hop-1">Aller au parcours</a>
+
+  <!-- Scène 3D, fixe derrière le texte -->
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div id="labels" aria-hidden="true"></div>
 
   <header class="top">
     <a class="top-name" href="#">L. E. G. K. Gnacadja</a>
     <nav aria-label="Sections">
-      <a href="#parcours">Parcours</a>
+      <a href="#hop-1">Parcours</a>
       <a href="#wgm">WGM</a>
       <a href="#memoire">Mémoire</a>
       <a href="#ecole">Projets d'école</a>
@@ -27,138 +40,134 @@
     </nav>
   </header>
 
+  <!-- Tableau de bord du voyage -->
+  <dl class="hud" id="hud" aria-hidden="true">
+    <div><dt>Saut</dt><dd id="hudHop">départ</dd></div>
+    <div><dt>Position</dt><dd id="hudPos">15,00° N, 5,00° O</dd></div>
+    <div><dt>Altitude</dt><dd id="hudAlt">12 700 km</dd></div>
+  </dl>
+
   <main>
-    <!-- Accueil : le traceroute et sa carte -->
-    <section class="hero">
-      <div class="hero-text">
-        <h1>Léonce Emeraude Godwin K Gnacadja</h1>
-        <p class="lead">Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE. Je cherche un stage de 4&nbsp;mois dans une équipe infrastructure, à partir de mars 2027.</p>
+    <!-- ===== Le voyage : chaque scène pilote la caméra ===== -->
+    <div class="journey" id="journey">
 
-        <div class="term">
-          <pre id="trace" aria-label="Le parcours sous forme de traceroute"></pre>
+      <section class="scene scene-intro" data-scene="intro">
+        <div class="card card-hero">
+          <h1>Léonce Emeraude Godwin K Gnacadja</h1>
+          <p class="lead">Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE. Je cherche un stage de 4&nbsp;mois dans une équipe infrastructure, à partir de mars 2027.</p>
+          <p class="actions">
+            <a class="btn" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%2C%20mars%202027">Écrire un e-mail</a>
+            <a class="btn btn-quiet" href="assets/CV_GNACADJA.pdf" download>Télécharger le CV</a>
+          </p>
+          <p class="scroll-cue" id="scrollCue">Faites défiler&nbsp;: le voyage part de Cotonou.</p>
         </div>
+      </section>
 
-        <p class="actions">
-          <a class="btn" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%2C%20mars%202027">Écrire un e-mail</a>
-          <a class="btn btn-quiet" href="assets/CV_GNACADJA.pdf" download>Télécharger le CV</a>
-        </p>
-      </div>
-
-      <figure class="map">
-        <svg id="map" role="img" aria-label="Carte du parcours, de Cotonou au Bénin jusqu'à Dijon en France"></svg>
-        <figcaption>De Cotonou à Dijon, de 2020 à aujourd'hui.</figcaption>
-      </figure>
-    </section>
-
-    <!-- Parcours -->
-    <section id="parcours" class="block">
-      <h2>Le parcours, saut par saut</h2>
-      <p class="intro">Cinq étapes au Bénin, du bac au firewall, puis le passage au niveau architecture en France. Le septième saut, c'est votre équipe. Faites défiler&nbsp;: la carte suit le paquet.</p>
-
-      <figure class="place">
-        <img src="assets/place-amazone.avif" width="1000" height="560" loading="lazy" decoding="async"
-             alt="La Place de l'Amazone à Cotonou : la statue de la guerrière en bronze sur son socle, une grande esplanade avec des passants, et des bâtiments modernes à l'arrière-plan.">
-        <figcaption>Le Bénin, avec l'un de ses monuments les plus connus&nbsp;: la Place de l'Amazone, à Cotonou.</figcaption>
-      </figure>
-
-      <div class="journey">
-      <div class="voyage">
-        <div class="voyage-sticky">
-          <div class="voyage-frame">
-            <svg id="voyageMap" aria-hidden="true"></svg>
-          </div>
-          <dl class="hud" aria-hidden="true">
-            <div><dt>Saut</dt><dd id="hudHop">1 sur 7</dd></div>
-            <div><dt>Étape</dt><dd id="hudHost">Bac scientifique</dd></div>
-            <div><dt>Position</dt><dd id="hudPos">6,37° N, 2,43° E</dd></div>
-            <div><dt>Distance</dt><dd id="hudDist">0 km</dd></div>
-          </dl>
+      <section class="scene" data-scene="benin">
+        <div class="card">
+          <h2>Tout commence à Cotonou, au Bénin</h2>
+          <figure class="card-photo">
+            <img src="assets/place-amazone.avif" width="1000" height="560" decoding="async"
+                 alt="La Place de l'Amazone à Cotonou : la statue de la guerrière en bronze sur son socle, une grande esplanade avec des passants, et des bâtiments modernes à l'arrière-plan.">
+            <figcaption>L'un des monuments les plus connus du Bénin&nbsp;: la Place de l'Amazone, à Cotonou.</figcaption>
+          </figure>
         </div>
-      </div>
+      </section>
 
-      <ol class="hops">
-        <li class="hop" id="hop-1" data-host="Bac scientifique" data-when="2020–2021" data-where="cotonou">
-          <span class="hop-n" aria-hidden="true">1</span>
-          <div class="hop-body">
-            <h3>Baccalauréat scientifique</h3>
-            <p class="meta">Collège Martin Luther King, Bénin, de 2020 à 2021</p>
-          </div>
-        </li>
+      <section class="scene hop" id="hop-1" data-scene="hop1">
+        <div class="card">
+          <p class="hop-n">1</p>
+          <h3>Baccalauréat scientifique</h3>
+          <p class="meta">Collège Martin Luther King, Bénin, de 2020 à 2021</p>
+        </div>
+      </section>
 
-        <li class="hop" id="hop-2" data-host="Licence pro, Pigier" data-when="2021–2024" data-where="cotonou">
-          <span class="hop-n" aria-hidden="true">2</span>
-          <div class="hop-body">
-            <h3>Licence professionnelle en Réseaux et Génie Logiciel</h3>
-            <p class="meta">Pigier, Bénin, de 2021 à 2024</p>
-            <p>Conception, gestion et mise en œuvre de solutions réseau et logicielles.</p>
-            <p>Mémoire&nbsp;: <a href="#memoire">Déploiement et optimisation d'un réseau Wi-Fi zone</a>, soutenu en juin 2024.</p>
-            <ul class="certs">
-              <li>CCNA&nbsp;: Introduction to Networks, d'octobre à novembre 2022</li>
-              <li>CCNA&nbsp;: Enterprise Networking, Security, and Automation, d'avril à mai 2024</li>
-            </ul>
-          </div>
-        </li>
+      <section class="scene hop" id="hop-2" data-scene="hop2">
+        <div class="card">
+          <p class="hop-n">2</p>
+          <h3>Licence professionnelle en Réseaux et Génie Logiciel</h3>
+          <p class="meta">Pigier, Bénin, de 2021 à 2024</p>
+          <p>Conception, gestion et mise en œuvre de solutions réseau et logicielles.</p>
+          <p>Mémoire&nbsp;: <a href="#memoire">Déploiement et optimisation d'un réseau Wi-Fi zone</a>, soutenu en juin 2024.</p>
+          <ul class="certs">
+            <li>CCNA&nbsp;: Introduction to Networks, d'octobre à novembre 2022</li>
+            <li>CCNA&nbsp;: Enterprise Networking, Security, and Automation, d'avril à mai 2024</li>
+          </ul>
+        </div>
+      </section>
 
-        <li class="hop" id="hop-3" data-host="Stage Linux, T-Consulting" data-when="2023" data-where="cotonou">
-          <span class="hop-n" aria-hidden="true">3</span>
-          <div class="hop-body">
-            <h3>Stage en administration Linux</h3>
-            <p class="meta">T-Consulting, Cotonou, de juillet à septembre 2023</p>
-            <p>Gestion des fichiers et des utilisateurs, installation de logiciels.</p>
-          </div>
-        </li>
+      <section class="scene hop" id="hop-3" data-scene="hop3">
+        <div class="card">
+          <p class="hop-n">3</p>
+          <h3>Stage en administration Linux</h3>
+          <p class="meta">T-Consulting, Cotonou, de juillet à septembre 2023</p>
+          <p>Gestion des fichiers et des utilisateurs, installation de logiciels.</p>
+        </div>
+      </section>
 
-        <li class="hop" id="hop-4" data-host="Cité ministérielle, T-Consulting" data-when="2023–2024" data-where="cotonou">
-          <span class="hop-n" aria-hidden="true">4</span>
-          <div class="hop-body">
-            <h3>Stage en réseautage bâtiment</h3>
-            <p class="meta">T-Consulting, Cotonou, de novembre 2023 à avril 2024</p>
-            <p class="site-stats" aria-label="La cité ministérielle : 10 bâtiments de 6 niveaux"><span><b>10</b> bâtiments</span><span><b>6</b> niveaux par bâtiment</span></p>
-            <p class="key">Nous sommes intervenus <strong>pendant la construction</strong> de la cité ministérielle de Cotonou, pour <strong>mettre en place son réseau informatique</strong>&nbsp;: installation et configuration de l'infrastructure réseau des bâtiments, en même temps que le chantier avançait.</p>
-            <figure class="hop-photo">
-              <img src="assets/cite-chantier.jpg" width="1920" height="1440" loading="lazy" decoding="async"
-                   alt="La cité ministérielle de Cotonou en construction : de longs bâtiments en béton de plusieurs étages, entourés d'une palissade de chantier, vus depuis le boulevard.">
-              <figcaption>La cité ministérielle de Cotonou en chantier, en juin 2023.<small>Photo&nbsp;: Charbel1719, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Batiment_de_la_cit%C3%A9_minist%C3%A9riel_en_construction.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption>
-            </figure>
-          </div>
-        </li>
+      <section class="scene hop scene-long" id="hop-4" data-scene="hop4">
+        <div class="card">
+          <p class="hop-n">4</p>
+          <h3>Stage en réseautage bâtiment</h3>
+          <p class="meta">T-Consulting, Cotonou, de novembre 2023 à avril 2024</p>
+          <p class="site-stats" aria-label="La cité ministérielle : 10 bâtiments de 6 niveaux"><span><b>10</b> bâtiments</span><span><b>6</b> niveaux par bâtiment</span></p>
+          <p class="key">Nous sommes intervenus <strong>pendant la construction</strong> de la cité ministérielle de Cotonou, pour <strong>mettre en place son réseau informatique</strong>&nbsp;: installation et configuration de l'infrastructure réseau des bâtiments, en même temps que le chantier avançait.</p>
+          <p class="scene-note">Sur le globe&nbsp;: la cité sort de terre, puis le réseau se déploie entre les bâtiments.</p>
+          <figure class="card-photo">
+            <img src="assets/cite-chantier.jpg" width="1920" height="1440" loading="lazy" decoding="async"
+                 alt="La cité ministérielle de Cotonou en construction : de longs bâtiments en béton de plusieurs étages, entourés d'une palissade de chantier, vus depuis le boulevard.">
+            <figcaption>La cité ministérielle de Cotonou en chantier, en juin 2023.<small>Photo&nbsp;: Charbel1719, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Batiment_de_la_cit%C3%A9_minist%C3%A9riel_en_construction.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption>
+          </figure>
+        </div>
+      </section>
 
-        <li class="hop" id="hop-5" data-host="Sécurité réseau, ADE Technologie" data-when="2025" data-where="cotonou">
-          <span class="hop-n" aria-hidden="true">5</span>
-          <div class="hop-body">
-            <h3>Stage en administration réseaux et sécurité</h3>
-            <p class="meta">ADE Technologie, Cotonou, à partir d'avril 2025 (stage terminé)</p>
-            <p>Configuration et suivi des équipements réseau et du firewall, optimisation du trafic, gestion des VLAN et sécurisation des services internes.</p>
-            <ul class="certs">
-              <li>Préparation à la certification CCNA, de mai à août 2025</li>
-            </ul>
-          </div>
-        </li>
+      <section class="scene hop" id="hop-5" data-scene="hop5">
+        <div class="card">
+          <p class="hop-n">5</p>
+          <h3>Stage en administration réseaux et sécurité</h3>
+          <p class="meta">ADE Technologie, Cotonou, à partir d'avril 2025 (stage terminé)</p>
+          <p>Configuration et suivi des équipements réseau et du firewall, optimisation du trafic, gestion des VLAN et sécurisation des services internes.</p>
+          <ul class="certs">
+            <li>Préparation à la certification CCNA, de mai à août 2025</li>
+          </ul>
+        </div>
+      </section>
 
-        <li class="hop" id="hop-6" data-host="Bac+5, DIIAGE Dijon" data-when="2026" data-where="dijon">
-          <span class="hop-n" aria-hidden="true">6</span>
-          <div class="hop-body">
-            <h3>Expert en architectures systèmes, réseaux et sécurité informatique</h3>
-            <p class="meta">DIIAGE, CUCDB, Dijon, depuis 2026. Titre RNCP niveau 7 (Bac+5)</p>
-            <p>Infrastructures systèmes, réseaux et cloud, avec une pédagogie par projets réels.</p>
-            <ul class="certs">
-              <li>Introduction to Cybersecurity, Cisco, octobre 2026</li>
-              <li>AI Fluency for Students, Anthropic (Claude Academy), octobre 2026</li>
-            </ul>
-          </div>
-        </li>
+      <section class="scene scene-flight" data-scene="flight">
+        <div class="card card-small">
+          <p class="flight-line">Cotonou <span aria-hidden="true">→</span> Dijon</p>
+          <p class="meta">Plus de 4&nbsp;500&nbsp;km au-dessus du Sahara et de la Méditerranée.</p>
+        </div>
+      </section>
 
-        <li class="hop hop-wait" id="hop-7" data-host="Votre équipe ?" data-when="mars 2027" data-where="next">
-          <span class="hop-n" aria-hidden="true">7</span>
-          <div class="hop-body">
-            <h3>Votre équipe infrastructure</h3>
-            <p class="meta">À partir de mars 2027, pour 4 mois</p>
-            <p>Ce saut ne répond pas encore. <a href="#contact">Voir comment me joindre</a>.</p>
-          </div>
-        </li>
-      </ol>
-      </div>
-    </section>
+      <section class="scene hop" id="hop-6" data-scene="hop6">
+        <div class="card">
+          <p class="hop-n">6</p>
+          <h3>Expert en architectures systèmes, réseaux et sécurité informatique</h3>
+          <p class="meta">DIIAGE, CUCDB, Dijon, depuis 2026. Titre RNCP niveau 7 (Bac+5)</p>
+          <p>Infrastructures systèmes, réseaux et cloud, avec une pédagogie par projets réels.</p>
+          <ul class="certs">
+            <li>Introduction to Cybersecurity, Cisco, octobre 2026</li>
+            <li>AI Fluency for Students, Anthropic (Claude Academy), octobre 2026</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="scene hop hop-wait" id="hop-7" data-scene="hop7">
+        <div class="card">
+          <p class="hop-n">7</p>
+          <h3>Votre équipe infrastructure</h3>
+          <p class="meta">À partir de mars 2027, pour 4 mois</p>
+          <p>Ce saut ne répond pas encore. <a href="#contact">Voir comment me joindre</a>.</p>
+        </div>
+      </section>
+
+      <section class="scene scene-end" data-scene="end" aria-hidden="true"></section>
+    </div>
+
+    <!-- ===== La suite, lisible par-dessus le globe ===== -->
+    <div class="after">
+      <div class="after-inner">
 
     <!-- Projet professionnel -->
     <section id="wgm" class="block">
@@ -169,14 +178,11 @@
         <svg viewBox="0 0 960 300" role="img" aria-label="Architecture de WGM : l'application Flutter parle au boîtier ESP32 en HTTP avec une clé API sur un WiFi privé ; le boîtier commande 10 relais qui alimentent les postes de jeu.">
           <rect class="zone" x="16" y="20" width="560" height="200" rx="10"/>
           <text class="zone-label" x="32" y="44">WiFi privé créé par le boîtier, sans internet</text>
-
           <path class="wire" d="M206 130H356"/>
           <path class="wire" d="M556 130H640"/>
           <path class="wire" d="M770 130H806M806 70V190M806 70H830M806 130H830M806 190H830"/>
           <path class="wire wire-dash" d="M120 186V250H300"/>
-
           <text class="wire-label" x="281" y="118" text-anchor="middle">HTTP + clé API</text>
-
           <g class="box"><rect x="40" y="86" width="166" height="88" rx="6"/>
             <text x="123" y="122" text-anchor="middle" class="b-title">App Flutter</text>
             <text x="123" y="144" text-anchor="middle" class="b-sub">PC ou téléphone</text></g>
@@ -218,13 +224,11 @@
           <path class="wire" d="M756 120H800"/>
           <path class="wire wire-dash" d="M480 182V238"/>
           <path class="wire wire-dash" d="M872 158V238"/>
-
           <text class="wire-label" x="156" y="108" text-anchor="middle">fibre</text>
           <text class="wire-label" x="344" y="108" text-anchor="middle">ether1</text>
           <text class="wire-label" x="616" y="108" text-anchor="middle">ether3</text>
           <text class="wire-label" x="778" y="108" text-anchor="middle">PoE</text>
           <text class="wire-label" x="884" y="206">Wi-Fi WPA2</text>
-
           <g class="box"><rect x="24" y="90" width="104" height="60" rx="30"/>
             <text x="76" y="126" text-anchor="middle" class="b-title">FAI</text></g>
           <g class="box"><rect x="184" y="88" width="132" height="64" rx="6"/>
@@ -314,13 +318,14 @@
         <a class="btn btn-quiet" href="assets/CV_GNACADJA.pdf" download>Télécharger le CV</a>
       </p>
     </section>
+
+    <footer class="foot">
+      <p>© 2026 Léonce Emeraude Godwin K Gnacadja. Fond de carte&nbsp;: Natural Earth (domaine public).</p>
+    </footer>
+      </div>
+    </div>
   </main>
 
-  <footer class="foot">
-    <p>© 2026 Léonce Emeraude Godwin K Gnacadja</p>
-  </footer>
-
-  <script src="app.js?v=4"></script>
-  <script src="voyage.js?v=11"></script>
+  <script type="module" src="globe.js?v=4"></script>
 </body>
 </html>

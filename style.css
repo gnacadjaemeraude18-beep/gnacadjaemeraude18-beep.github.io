@@ -1,25 +1,27 @@
-/* Carte marine claire : mer bleu-gris, terres pâles, encre bleu nuit.
-   Une seule couleur vive, l'orange brûlé de la route. */
+/* Globe 3D : nuit bleu-vert autour de la Terre, cartes de lecture couleur papier.
+   Une seule couleur vive, l'orange de la route et du réseau. */
 :root {
+  --night: #0F1E28;
+  --night-2: #17303D;
   --paper: #F2F4F1;
-  --sea: #DCE7EA;
-  --land: #FAFBF8;
-  --coast: #94A8AE;
+  --card: rgba(246, 247, 244, 0.94);
   --ink: #13232E;
   --muted: #5A6B75;
   --rule: #CCD6D9;
-  --route: #C2410C;
-  --route-soft: #F6E1D6;
+  --sea: #DCE7EA;
+  --coast: #94A8AE;
+  --route: #D9531E;
+  --route-soft: #F8E1D4;
 
   --sans: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
   --mono: "Spline Sans Mono", "Cascadia Mono", Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--paper); color: var(--ink);
+  margin: 0; color: var(--ink);
+  background: radial-gradient(120% 90% at 70% 40%, var(--night-2) 0%, var(--night) 60%) fixed var(--night);
   font: 400 1.0625rem/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -30,53 +32,105 @@ code { font: 500 0.86em var(--mono); background: var(--sea); padding: 0.1em 0.35
 h1, h2, h3 { margin: 0; }
 p { margin: 0 0 0.9em; }
 
-.skip { position: absolute; left: 1rem; top: -3rem; background: var(--ink); color: #fff; padding: 0.5rem 0.8rem; z-index: 10; }
+.skip { position: absolute; left: 1rem; top: -3rem; background: var(--paper); color: var(--ink); padding: 0.5rem 0.8rem; z-index: 20; }
 .skip:focus { top: 1rem; }
+
+/* ---------- Scène 3D ---------- */
+#globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+#labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.label {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  font: 600 0.82rem/1 var(--sans); color: #fff;
+  padding: 5px 8px; border-radius: 4px; background: rgba(15, 30, 40, 0.72);
+  transform: translate(-50%, calc(-100% - 10px));
+  transition: opacity 0.25s;
+}
+.label.accent { background: var(--route); }
+.label.dim { color: #C9D6DC; font-weight: 500; }
 
 /* ---------- Barre du haut ---------- */
 .top {
-  position: sticky; top: 0; z-index: 5;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  max-width: 1240px; margin: 0 auto; padding: 14px clamp(18px, 4vw, 40px);
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(6px);
+  padding: 14px clamp(18px, 4vw, 40px);
+  background: linear-gradient(rgba(15, 30, 40, 0.75), rgba(15, 30, 40, 0));
   font-size: 0.92rem;
+  transition: background 0.3s;
 }
-.top-name { font-weight: 700; text-decoration: none; }
+.top a { color: #E8EEF1; text-decoration: none; }
+.top-name { font-weight: 700; }
 .top nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.top nav a { text-decoration: none; color: var(--muted); }
-.top nav a:hover { color: var(--ink); }
+.top nav a { color: #B9C7CE; }
+.top nav a:hover { color: #fff; }
+body.reading .top { background: rgba(242, 244, 241, 0.94); backdrop-filter: blur(6px); }
+body.reading .top a { color: var(--ink); }
+body.reading .top nav a { color: var(--muted); }
 
-main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
-
-/* ---------- Accueil ---------- */
-.hero {
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(24px, 4vw, 56px); align-items: center;
-  padding: clamp(24px, 5vw, 56px) 0 clamp(40px, 6vw, 72px);
+/* ---------- Tableau de bord ---------- */
+.hud {
+  position: fixed; right: clamp(14px, 3vw, 32px); bottom: 18px; z-index: 5; margin: 0;
+  display: grid; grid-template-columns: repeat(3, auto); gap: 2px 22px;
+  padding: 10px 14px; border-radius: 6px;
+  background: rgba(15, 30, 40, 0.7); color: #E8EEF1; font-size: 0.75rem;
+  transition: opacity 0.3s;
 }
-h1 {
-  font-weight: 800; font-size: clamp(2.5rem, 5.6vw, 4.6rem); line-height: 0.98; letter-spacing: -0.035em;
-  max-width: 12ch;
-}
-.lead { margin: 20px 0 28px; font-size: clamp(1.1rem, 1.6vw, 1.28rem); line-height: 1.5; max-width: 36ch; }
+.hud dt { color: #93A6AF; }
+.hud dd { margin: 0; font: 500 0.86rem var(--mono); white-space: nowrap; }
+body.reading .hud { opacity: 0; pointer-events: none; }
 
-.term {
-  background: var(--ink); color: #DCE6EA; border-radius: 8px;
-  padding: 18px 20px 20px; overflow-x: auto;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 40px rgba(19, 35, 46, 0.18);
+/* ---------- Scènes du voyage ---------- */
+.journey { position: relative; z-index: 2; }
+.scene {
+  min-height: 115vh; display: flex; align-items: center;
+  padding: 90px clamp(18px, 5vw, 72px);
+  scroll-margin-top: 0;
 }
-#trace { margin: 0; font: 400 0.86rem/1.75 var(--mono); white-space: pre; min-height: calc(10 * 1.75em); }
-#trace .cmd { color: #fff; }
-#trace .dim { color: #8EA3AD; }
-#trace a { color: inherit; text-decoration: none; display: inline-block; border-radius: 3px; }
-#trace a:hover, #trace a.on { background: rgba(255, 255, 255, 0.08); color: #fff; }
-#trace .host { color: #FFB38A; }
-#trace .wait { color: #FF8A5C; }
-#trace .caret { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -0.2em; background: #DCE6EA; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
+.scene-intro { min-height: 100vh; }
+.scene-long { min-height: 170vh; align-items: flex-start; padding-top: 30vh; }
+.scene-flight { min-height: 150vh; }
+.scene-end { min-height: 80vh; }
 
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+.card {
+  width: min(460px, 100%);
+  background: var(--card); color: var(--ink);
+  border-radius: 10px; padding: clamp(20px, 2.6vw, 30px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+}
+.card-hero { width: min(560px, 100%); }
+.card-small { width: auto; padding: 16px 22px; }
+
+h1 { font-weight: 800; font-size: clamp(2.3rem, 5vw, 4rem); line-height: 0.98; letter-spacing: -0.035em; }
+.lead { margin: 18px 0 0; font-size: clamp(1.05rem, 1.5vw, 1.22rem); line-height: 1.5; }
+.scroll-cue { margin: 22px 0 0; font-size: 0.92rem; color: var(--muted); }
+.scroll-cue::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 10px; border-right: 2px solid var(--route); border-bottom: 2px solid var(--route); transform: rotate(45deg) translateY(-3px); animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: rotate(45deg) translate(3px, 0); } }
+
+.card h2 { font-weight: 800; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 14px; }
+.card h3 { font-weight: 700; font-size: 1.35rem; line-height: 1.25; letter-spacing: -0.01em; }
+.hop-n { margin: 0 0 6px; font: 600 2.6rem/1 var(--mono); color: var(--route); }
+.hop-wait .hop-n, .hop-wait h3 { color: var(--muted); }
+.meta { margin: 4px 0 12px; color: var(--muted); font-size: 0.98rem; }
+.certs { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.95rem; }
+.certs li { padding-left: 18px; position: relative; margin-bottom: 4px; }
+.certs li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border: 1.5px solid var(--route); border-radius: 50%; }
+
+.site-stats { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 6px 0 14px; }
+.site-stats span { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 0.98rem; }
+.site-stats b { font: 600 2.4rem/1 var(--mono); color: var(--route); letter-spacing: -0.02em; }
+.key strong { font-weight: 700; box-shadow: inset 0 -0.45em 0 var(--route-soft); }
+.scene-note { font-size: 0.9rem; color: var(--muted); }
+.flight-line { margin: 0; font: 700 1.5rem/1.2 var(--sans); }
+.flight-line span { color: var(--route); }
+.card-small .meta { margin: 4px 0 0; }
+
+.card-photo { margin: 14px 0 0; }
+.card-photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.card-photo figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--ink); }
+.card-photo figcaption small { display: block; margin-top: 2px; font-size: 0.74rem; color: var(--muted); }
+.card-photo figcaption a { color: var(--muted); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
 .btn {
   display: inline-block; padding: 12px 18px; border-radius: 6px;
   font: 600 0.95rem/1.2 var(--sans); text-decoration: none;
@@ -86,106 +140,13 @@ h1 {
 .btn-quiet { background: transparent; color: var(--ink); }
 .btn-quiet:hover { background: var(--ink); border-color: var(--ink); }
 
-/* Carte */
-.map { margin: 0; }
-.map svg { display: block; width: 100%; height: auto; max-height: 82vh; border-radius: 10px; background: var(--sea); }
-.map figcaption { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
-.m-grat { fill: none; stroke: #C6D5DA; stroke-width: 1; }
-.m-grat-label { font: 400 11px var(--mono); fill: #7F969E; }
-.m-land { fill: var(--land); stroke: var(--coast); stroke-width: 1.2; stroke-linejoin: round; }
-.m-sea-label { font: italic 500 13px var(--sans); fill: #7F969E; letter-spacing: 0.04em; }
-.m-route { fill: none; stroke: var(--route); stroke-width: 3; stroke-linecap: round; }
-.m-route-next { fill: none; stroke: var(--route); stroke-width: 2.2; stroke-dasharray: 2 7; stroke-linecap: round; }
-.m-city circle { fill: var(--ink); }
-.m-city text { font: 600 14px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 5px; stroke-linejoin: round; }
-.m-city .m-sub { font: 400 12px var(--sans); fill: var(--muted); }
-.m-hub circle.ring { fill: none; stroke: var(--route); stroke-width: 2; }
-.m-packet { fill: var(--route); }
-.m-next text { font: 600 13px var(--sans); fill: var(--route); paint-order: stroke; stroke: var(--sea); stroke-width: 5px; }
-.m-next circle { fill: var(--sea); stroke: var(--route); stroke-width: 2; stroke-dasharray: 3 3; }
-
-/* ---------- Blocs ---------- */
+/* ---------- La suite, sur fond papier ---------- */
+.after { position: relative; z-index: 3; background: var(--paper); box-shadow: 0 -40px 80px rgba(0, 0, 0, 0.25); }
+.after-inner { max-width: 1160px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
 .block { padding: clamp(56px, 8vw, 96px) 0 0; scroll-margin-top: 64px; }
-h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.05; letter-spacing: -0.025em; max-width: 22ch; }
+.block h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.05; letter-spacing: -0.025em; max-width: 22ch; }
 .intro { margin: 14px 0 32px; max-width: 60ch; color: var(--muted); font-size: 1.1rem; }
 
-/* Sauts */
-.hops { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-.hop {
-  display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 20px;
-  padding: 24px 0; border-bottom: 1px solid var(--rule);
-  scroll-margin-top: 80px; transition: background 0.3s;
-}
-.hop.flash { background: var(--route-soft); }
-.hop-n { font: 600 2.4rem/1 var(--mono); color: var(--route); }
-.hop h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; max-width: 40ch; }
-.hop .meta { margin: 4px 0 10px; color: var(--muted); font-size: 0.98rem; }
-.hop-body > p:not(.meta) { max-width: 62ch; }
-.certs { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.95rem; }
-.certs li { padding-left: 18px; position: relative; margin-bottom: 4px; color: var(--ink); }
-.certs li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border: 1.5px solid var(--route); border-radius: 50%; }
-.hop-wait .hop-n { color: var(--muted); }
-.hop-wait h3 { color: var(--muted); }
-
-/* Voyage : la carte reste à l'écran et suit le paquet pendant le défilement */
-.journey {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  grid-template-areas: "hops voyage"; gap: 0 clamp(24px, 4vw, 56px);
-}
-.journey .hops { grid-area: hops; }
-.voyage { grid-area: voyage; }
-.voyage-sticky { position: sticky; top: 72px; }
-#voyageMap {
-  display: block; width: 100%; height: calc(100vh - 210px); min-height: 360px;
-  background: var(--sea); border-radius: 10px;
-}
-.hud {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 20px;
-  margin: 12px 0 0; font-size: 0.82rem;
-}
-.hud dt { color: var(--muted); }
-.hud dd { margin: 0; font: 500 0.9rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud div { min-width: 0; }
-#voyageMap { --s: 1; }
-#voyageMap path { vector-effect: non-scaling-stroke; }
-#voyageMap .m-grat-label { display: none; }
-#voyageMap .m-route { stroke-width: 3.5; }
-#voyageMap .m-route-ghost { fill: none; stroke: var(--route); stroke-opacity: 0.18; stroke-width: 1.5; stroke-dasharray: 4 6; }
-#voyageMap text { paint-order: stroke; stroke-linejoin: round; }
-#voyageMap .m-sea-label { font-size: calc(var(--s) * 13px); }
-#voyageMap .v-city { fill: var(--ink); }
-#voyageMap .v-ring { fill: none; stroke: var(--route); stroke-width: calc(var(--s) * 2px); }
-#voyageMap .v-city-text { font: 700 calc(var(--s) * 15px) var(--sans); fill: var(--ink); stroke: var(--land); stroke-width: calc(var(--s) * 5px); }
-#voyageMap .v-sub { font: 400 calc(var(--s) * 12px) var(--sans); fill: var(--muted); stroke: var(--land); stroke-width: calc(var(--s) * 4px); }
-#voyageMap .v-stack { font: 500 calc(var(--s) * 13px) var(--mono); fill: var(--ink); stroke: var(--land); stroke-width: calc(var(--s) * 5px); transition: opacity 0.3s; }
-#voyageMap .v-stack.on { fill: var(--route); font-weight: 600; }
-#voyageMap .v-team { fill: var(--sea); stroke: var(--route); stroke-width: calc(var(--s) * 2px); stroke-dasharray: calc(var(--s) * 3px) calc(var(--s) * 3px); transition: opacity 0.3s; }
-#voyageMap .v-team-text { font: 700 calc(var(--s) * 14px) var(--sans); fill: var(--route); stroke: var(--sea); stroke-width: calc(var(--s) * 5px); transition: opacity 0.3s; }
-/* Chiffres clés du chantier de la cité ministérielle */
-.site-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 6px 0 14px; }
-.site-stats span { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 0.98rem; }
-.site-stats b { font: 600 2.4rem/1 var(--mono); color: var(--route); letter-spacing: -0.02em; }
-
-/* Photo dans un saut du parcours */
-.hop .key strong { font-weight: 700; color: var(--ink); box-shadow: inset 0 -0.45em 0 var(--route-soft); }
-.hop-photo { margin: 16px 0 0; max-width: 560px; }
-.hop-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
-.hop-photo figcaption { margin-top: 8px; font-size: 0.9rem; color: var(--ink); }
-.hop-photo figcaption small { display: block; margin-top: 2px; font-size: 0.76rem; color: var(--muted); }
-.hop-photo figcaption a { color: var(--muted); }
-
-/* Bandeau : la Place de l'Amazone, point de départ du parcours */
-.place { margin: 0 0 48px; max-width: 1000px; }
-.place img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 560; object-fit: cover; border-radius: 10px; }
-.place figcaption { margin-top: 10px; font-size: 0.92rem; color: var(--muted); }
-
-
-.journey .hop { min-height: 52vh; align-content: start; opacity: 0.38; transition: opacity 0.4s, background 0.3s; }
-.journey .hop.active { opacity: 1; }
-.journey .hop:last-child { min-height: 70vh; }
-@media (prefers-reduced-motion: reduce) { .journey .hop { opacity: 1; } }
-
-/* WGM */
 .wgm-fig { margin: 0 0 28px; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .wgm-fig svg { display: block; width: 100%; min-width: 680px; height: auto; }
 .wgm-fig .zone { fill: none; stroke: var(--coast); stroke-dasharray: 6 5; }
@@ -204,7 +165,6 @@ h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.0
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; max-width: 64ch; }
 
-/* Tableau */
 .table-wrap { overflow-x: auto; }
 .grid { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .grid th, .grid td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); }
@@ -212,43 +172,40 @@ h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.0
 .grid tbody th { font-weight: 700; white-space: nowrap; }
 .grid td:last-child { color: var(--muted); min-width: 180px; }
 
-/* Compétences */
 .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; border-top: 1.5px solid var(--ink); }
 .skills > div { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .skills h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
-.skills p { margin: 0; color: var(--ink); }
+.skills p { margin: 0; }
 .levels { list-style: none; margin: 0; padding: 0; }
 .levels li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
 .meter { display: inline-flex; gap: 4px; }
 .meter i { width: 18px; height: 6px; border-radius: 2px; background: var(--rule); }
 .meter i.on { background: var(--route); }
 
-/* Contact */
 .coords { margin: 0; border-top: 1.5px solid var(--ink); max-width: 720px; }
 .coords div { display: grid; grid-template-columns: 140px minmax(0, 1fr); padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .coords dt { color: var(--muted); }
 .coords dd { margin: 0; overflow-wrap: anywhere; font-weight: 500; }
 
-.foot { max-width: 1240px; margin: 96px auto 0; padding: 20px clamp(18px, 4vw, 40px) 32px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+.foot { margin-top: 96px; padding: 20px 0 32px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.88rem; }
 .foot p { margin: 0; }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 920px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .map { order: -1; }
-  .map svg { max-height: 56vh; }
+/* Sans 3D (WebGL indisponible) : fond uni, tout reste lisible */
+body.no-3d { background: var(--night); }
+body.no-3d .hud { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .scroll-cue::after { animation: none; } }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 860px) {
   .top nav a:not(:last-child) { display: none; }
-  .journey { grid-template-columns: minmax(0, 1fr); grid-template-areas: "voyage" "hops"; }
-  .voyage { position: sticky; top: 52px; z-index: 3; background: var(--paper); padding-bottom: 8px; }
-  .voyage-sticky { position: static; }
-  #voyageMap { height: 38vh; min-height: 240px; }
-  .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: 8px; }
-  .hud div:nth-child(2), .hud div:nth-child(3) { display: none; }
-  .journey .hop { min-height: 58vh; }
+  .scene { align-items: flex-end; padding: 70px 14px 90px; }
+  .scene-intro { align-items: flex-end; }
+  .scene-long { padding-top: 55vh; }
+  .card { width: 100%; }
+  .hud { left: 12px; right: 12px; bottom: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; font-size: 0.7rem; padding: 8px 10px; }
+  .hud dd { font-size: 0.76rem; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 600px) {
-  #trace { font-size: 0.74rem; }
-  .hop { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 12px; }
-  .hop-n { font-size: 1.7rem; }
   .facts div, .coords div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
