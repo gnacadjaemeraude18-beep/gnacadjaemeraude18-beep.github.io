@@ -160,6 +160,12 @@ h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.0
 #voyageMap .v-stack.on { fill: var(--route); font-weight: 600; }
 #voyageMap .v-team { fill: var(--sea); stroke: var(--route); stroke-width: calc(var(--s) * 2px); stroke-dasharray: calc(var(--s) * 3px) calc(var(--s) * 3px); transition: opacity 0.3s; }
 #voyageMap .v-team-text { font: 700 calc(var(--s) * 14px) var(--sans); fill: var(--route); stroke: var(--sea); stroke-width: calc(var(--s) * 5px); transition: opacity 0.3s; }
+#voyageMap .amazon { pointer-events: none; }
+#voyageMap .am-fig { fill: var(--ink); }
+#voyageMap .am-base { fill: #8A6A4F; }
+#voyageMap .am-blade { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+#voyageMap .am-guard { stroke-width: 2; }
+#voyageMap .am-label { font: 600 12px var(--sans); fill: var(--ink); stroke: var(--land); stroke-width: 4px; }
 .journey .hop { min-height: 52vh; align-content: start; opacity: 0.38; transition: opacity 0.4s, background 0.3s; }
 .journey .hop.active { opacity: 1; }
 .journey .hop:last-child { min-height: 70vh; }

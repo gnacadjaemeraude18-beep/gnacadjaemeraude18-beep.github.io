@@ -61,6 +61,25 @@
   const hops = M.hops;
   const stack = hops.slice(0, 5).map((h, i) =>
     add('text', { class: 'v-stack' }, [cx, cy], [16, 30 + i * 19], `${h.n}  ${h.host}`));
+  // Monument de l'Amazone, Cotonou : silhouette stylisée d'une guerrière sur son socle
+  // (dessinée en pixels écran, mise à l'échelle à chaque image pour garder sa taille)
+  const amazon = document.createElementNS(NS, 'g');
+  amazon.setAttribute('class', 'amazon');
+  amazon.innerHTML = `
+    <title>Monument de l'Amazone, Cotonou</title>
+    <rect class="am-base" x="-26" y="-6" width="52" height="6" rx="1"/>
+    <rect class="am-base" x="-18" y="-22" width="36" height="16"/>
+    <path class="am-fig" d="M-10-22L-6-62H6L10-22Z"/>
+    <path class="am-fig" d="M-6-62L-8-86H8L6-62Z"/>
+    <path class="am-fig" d="M-8-85L-14-64L-11-63L-5-80Z"/>
+    <path class="am-fig" d="M8-85L16-96L19-93L10-80Z"/>
+    <circle class="am-fig" cx="0" cy="-93" r="6"/>
+    <path class="am-fig" d="M-6-97Q0-106 6-97Q3-99 0-99Q-3-99-6-97Z"/>
+    <path class="am-blade" d="M17-95L24-128"/>
+    <path class="am-blade am-guard" d="M14-97L21-93"/>
+    <text class="am-label" x="-26" y="-140">Monument de l'Amazone</text>`;
+  labelsG.append(amazon);
+
   const packet = add('circle', { class: 'm-packet', r: 6 }, [cx, cy], [0, 0]);
 
   /* ---------- Caméra ---------- */
@@ -70,11 +89,11 @@
 
   // largeur visible (unités de carte) et centre, pour chaque saut
   const KEYS = [
-    { x: cx + 60, y: cy + 10, w: 260 },
-    { x: cx + 55, y: cy + 15, w: 230 },
-    { x: cx + 50, y: cy + 20, w: 210 },
-    { x: cx + 50, y: cy + 25, w: 200 },
-    { x: cx + 50, y: cy + 25, w: 200 },
+    { x: cx + 30, y: cy - 5, w: 260 },
+    { x: cx + 28, y: cy, w: 230 },
+    { x: cx + 26, y: cy + 5, w: 210 },
+    { x: cx + 26, y: cy + 8, w: 200 },
+    { x: cx + 26, y: cy + 8, w: 200 },
     { x: dx + 30, y: dy + 10, w: 220 },
     { x: (dx + nx) / 2 + 10, y: (dy + ny) / 2, w: 330 },
   ];
@@ -159,6 +178,9 @@
       el.style.opacity = stackOn * (n === Math.round(t) ? 1 : 0.55);
       el.classList.toggle('on', n === Math.round(t));
     });
+    // le monument se tient à gauche de Cotonou, visible tant que l'on y reste
+    amazon.setAttribute('transform', `translate(${(cx - 42 * s).toFixed(2)} ${(cy - 14 * s).toFixed(2)}) scale(${(s * (rect.width < 560 ? 0.72 : 1.25)).toFixed(4)})`);
+    amazon.style.opacity = stackOn;
     hubRing.style.opacity = t <= 4.2 ? 1 : 0.3;
     teamRing.style.opacity = teamText.style.opacity = t > 5.3 ? 1 : 0.35;
 
