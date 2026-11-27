@@ -265,7 +265,7 @@ const KEY = {
   hop7:   { lat: 47.6, lon: 8.6,  alt: 0.5,   tilt: 0.2 },
   end:    { lat: 28,   lon: 6,    alt: 2.6,   tilt: 0 },
 };
-const HUD_NAME = { intro: 'départ', benin: 'Bénin', hop1: '1 sur 7', hop2: '2 sur 7', hop3: '3 sur 7', hop4: '4 sur 7', hop5: '5 sur 7', flight: 'vol', hop6: '6 sur 7', hop7: '7 sur 7', end: 'arrivée' };
+const HUD_NAME = { intro: 'départ', benin: 'Bénin', hop1: '1 sur 7', hop2: '2 sur 7', hop3: '3 sur 7', hop4: '4 sur 7', hop5: '5 sur 7', flight: 'vol', hop6: '6 sur 7, en cours', hop7: '7 sur 7', end: 'arrivée' };
 const STAGE = { hop1: 'Collège M. L. King', hop2: 'Pigier', hop3: 'T-Consulting', hop5: 'ADE Technologie' };
 const iOf = (n) => names.indexOf(n);
 const I_HOP4 = iOf('hop4'), I_HOP5 = iOf('hop5'), I_HOP6 = iOf('hop6'), I_HOP7 = iOf('hop7');
