@@ -19,6 +19,7 @@
     <nav aria-label="Sections">
       <a href="#parcours">Parcours</a>
       <a href="#wgm">WGM</a>
+      <a href="#memoire">Mémoire</a>
       <a href="#ecole">Projets d'école</a>
       <a href="#competences">Compétences</a>
       <a href="#contact">Contact</a>
@@ -90,6 +91,7 @@
             <h3>Licence pro. Systèmes informatiques et logiciels</h3>
             <p class="meta">Pigier, Bénin, de 2021 à 2024</p>
             <p>Conception, gestion et mise en œuvre de solutions réseau et logicielles.</p>
+            <p>Mémoire&nbsp;: <a href="#memoire">Déploiement et optimisation d'un réseau Wi-Fi zone</a>, soutenu en juin 2024.</p>
             <ul class="certs">
               <li>CCNA&nbsp;: Introduction to Networks, d'octobre à novembre 2022</li>
               <li>CCNA&nbsp;: Enterprise Networking, Security, and Automation, d'avril à mai 2024</li>
@@ -195,6 +197,62 @@
         <div><dt>Outils</dt><dd>ESP32, Arduino, Flutter, Dart, Python, Inno Setup</dd></div>
       </dl>
       <p class="actions"><a class="btn btn-quiet" href="https://github.com/gnacadjaemeraude18-beep/WGM" target="_blank" rel="noopener">Voir le code de WGM sur GitHub</a></p>
+    </section>
+
+    <!-- Mémoire de licence -->
+    <section id="memoire" class="block">
+      <h2>Mémoire de licence&nbsp;: un réseau Wi-Fi zone</h2>
+      <p class="intro">«&nbsp;Déploiement et optimisation d'un réseau Wi-Fi zone&nbsp;», soutenu en juin 2024 à Pigier Bénin. Objectif&nbsp;: offrir un accès Internet sans fil fiable et sécurisé sur une zone étendue, avec un accès vendu par tickets.</p>
+
+      <figure class="wgm-fig">
+        <svg viewBox="0 0 960 330" role="img" aria-label="Architecture du Wi-Fi zone : le FAI arrive par un modem fibre sur le routeur MikroTik RB1100, qui assure DHCP, NAT, hotspot et RADIUS. Le routeur alimente en PoE une NanoStation M2 qui diffuse le Wi-Fi aux utilisateurs, accueillis par un portail captif. Mikhmon gère les profils et les tickets.">
+          <path class="wire" d="M128 120H184"/>
+          <path class="wire" d="M316 120H372"/>
+          <path class="wire" d="M588 120H644"/>
+          <path class="wire" d="M756 120H800"/>
+          <path class="wire wire-dash" d="M480 182V238"/>
+          <path class="wire wire-dash" d="M872 158V238"/>
+
+          <text class="wire-label" x="156" y="108" text-anchor="middle">fibre</text>
+          <text class="wire-label" x="344" y="108" text-anchor="middle">ether1</text>
+          <text class="wire-label" x="616" y="108" text-anchor="middle">ether3</text>
+          <text class="wire-label" x="778" y="108" text-anchor="middle">PoE</text>
+          <text class="wire-label" x="884" y="206">Wi-Fi WPA2</text>
+
+          <g class="box"><rect x="24" y="90" width="104" height="60" rx="30"/>
+            <text x="76" y="126" text-anchor="middle" class="b-title">FAI</text></g>
+          <g class="box"><rect x="184" y="88" width="132" height="64" rx="6"/>
+            <text x="250" y="117" text-anchor="middle" class="b-title">Modem fibre</text>
+            <text x="250" y="137" text-anchor="middle" class="b-sub">optique vers Ethernet</text></g>
+          <g class="box box-key"><rect x="372" y="58" width="216" height="124" rx="6"/>
+            <text x="480" y="88" text-anchor="middle" class="b-title">MikroTik RB1100AHx4</text>
+            <text x="480" y="110" text-anchor="middle" class="b-sub">client DHCP sur le WAN</text>
+            <text x="480" y="128" text-anchor="middle" class="b-sub">bridges LAN et HOTSPOT</text>
+            <text x="480" y="146" text-anchor="middle" class="b-sub">NAT, hotspot, RADIUS</text>
+            <text x="480" y="164" text-anchor="middle" class="b-sub">configuré avec Winbox</text></g>
+          <g class="box"><rect x="644" y="94" width="112" height="52" rx="6"/>
+            <text x="700" y="125" text-anchor="middle" class="b-title">Injecteur PoE</text></g>
+          <g class="box"><rect x="800" y="82" width="144" height="76" rx="6"/>
+            <text x="872" y="112" text-anchor="middle" class="b-title">NanoStation M2</text>
+            <text x="872" y="132" text-anchor="middle" class="b-sub">point d'accès, sur mât</text></g>
+          <g class="box box-dash"><rect x="380" y="238" width="200" height="64" rx="6"/>
+            <text x="480" y="265" text-anchor="middle" class="b-title">Mikhmon</text>
+            <text x="480" y="285" text-anchor="middle" class="b-sub">profils et tickets</text></g>
+          <g class="box box-dash"><rect x="780" y="238" width="164" height="64" rx="6"/>
+            <text x="862" y="265" text-anchor="middle" class="b-title">Utilisateurs</text>
+            <text x="862" y="285" text-anchor="middle" class="b-sub">portail captif</text></g>
+        </svg>
+      </figure>
+
+      <dl class="facts">
+        <div><dt>Étude de l'existant</dt><dd>Analyse d'un Wi-Fi zone local qui vend l'accès par tickets (d'une heure à un mois), pour cadrer le besoin.</dd></div>
+        <div><dt>Routeur</dt><dd>MikroTik RB1100AHx4 configuré avec Winbox&nbsp;: client DHCP sur le WAN, serveurs DHCP, bridges LAN (192.168.150.0/24) et HOTSPOT (172.17.10.0/24), NAT en masquerade.</dd></div>
+        <div><dt>Accès sécurisé</dt><dd>Hotspot avec portail captif personnalisé, une seule adresse par appareil (MAC), authentification RADIUS.</dd></div>
+        <div><dt>Radio</dt><dd>NanoStation M2 en point d'accès WPA2, alimentée en PoE et fixée sur un mât pour couvrir une longue portée en extérieur.</dd></div>
+        <div><dt>Exploitation</dt><dd>Mikhmon pour créer les profils utilisateurs et les tickets (durée, débit, quotas) et suivre l'utilisation du réseau.</dd></div>
+        <div><dt>Perspectives</dt><dd>Réseau maillé pour étendre la couverture, passage au Wi-Fi 6, authentification multifacteur, automatisation des tickets.</dd></div>
+        <div><dt>Encadrement</dt><dd>M. Narcisse Dagba, directeur de recherche (Pigier Bénin), et M. Tiburce Éric Teko, maître de stage, directeur général de T-Consulting.</dd></div>
+      </dl>
     </section>
 
     <!-- Projets d'école -->
