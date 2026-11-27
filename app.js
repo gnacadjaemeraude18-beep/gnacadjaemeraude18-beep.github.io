@@ -114,7 +114,7 @@
   const trace = document.getElementById('trace');
   const hops = [...document.querySelectorAll('.hop')].map((li, i) => ({
     n: i + 1, id: li.id, host: li.dataset.host, when: li.dataset.when, where: li.dataset.where,
-    dur: { 1: '1 an', 2: '3 ans', 3: '3 mois', 4: '6 mois', 5: 'en cours', 6: 'en cours' }[i + 1] || 'en attente',
+    dur: { 1: '1 an', 2: '3 ans', 3: '3 mois', 4: '6 mois', 5: 'terminé', 6: 'en cours' }[i + 1] || 'en attente',
     li,
   }));
 
