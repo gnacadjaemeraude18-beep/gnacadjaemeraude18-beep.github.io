@@ -21,7 +21,7 @@ const STATIONS = [
   { id: 'parcours',    code: 'Baie A10', title: 'Parcours professionnel', side: -1, k: 10, only: 'parcours',    hash: 'parcours' },
   { id: 'competences', code: 'Baie B13', title: 'Compétences',            side: 1,  k: 13, only: 'competences', hash: 'competences' },
   { id: 'projets',     code: 'Baie A16', title: 'Projet WGM',             side: -1, k: 16, only: 'projets',     hash: 'wgm' },
-  { id: 'labs',        code: 'Baie B19', title: 'Labs personnels',        side: 1,  k: 19, only: 'projets',     hash: 'labs' },
+  { id: 'ecole',       code: 'Baie B19', title: 'Projets d’école',        side: 1,  k: 19, only: 'projets',     hash: 'ecole' },
   { id: 'contact',     code: 'Supervision', title: 'Contact',             noc: true,          only: 'contact',     hash: 'contact' },
 ];
 const NOC_Z = -9.9;
@@ -282,7 +282,7 @@ function drawNoc() {
   g.fillText('Cliquez sur l’écran pour me contacter', 56, 372);
 
   // services surveillés
-  const services = ['fw-01', 'sw-core', 'pve-01', 'zabbix', 'esp32-wgm'];
+  const services = ['fw-01', 'sw-core', 'srv-dns', 'srv-dhcp', 'esp32-wgm'];
   g.font = '600 24px "Public Sans", sans-serif';
   services.forEach((s, i) => {
     const y = 96 + i * 52;

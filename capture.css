@@ -127,6 +127,7 @@ button { font: inherit; color: inherit; }
 .packets tbody tr.sec { background: var(--c-sec); }
 .packets tbody tr.cert { background: var(--c-cert); }
 .packets tbody tr.proj { background: var(--c-proj); }
+.packets tbody tr.school { background: #F0FBE4; }
 .packets tbody tr.skill { background: var(--c-skill); }
 .packets tbody tr.contact { background: var(--c-syn); font-weight: 600; }
 .packets tbody tr:hover td { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.035); }
