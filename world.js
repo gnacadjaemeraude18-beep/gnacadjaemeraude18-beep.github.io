@@ -56,7 +56,7 @@ const PR = Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 0.85;
 
 // Titres révélés mot à mot quand leur scène arrive
 if (!reduceMotion) {
@@ -108,7 +108,7 @@ world.add(cam);
 
 // Soleil fixe : un vrai côté jour et un vrai côté nuit
 world.add(new THREE.AmbientLight(0x9fb7c6, 0.5));
-const sun = new THREE.DirectionalLight(0xfff4e6, 3.4);
+const sun = new THREE.DirectionalLight(0xfff4e6, 2.7);
 sun.position.copy(vec({ lat: 14, lon: 32 }, 10));
 world.add(sun);
 
@@ -123,7 +123,7 @@ const atmo = new THREE.Mesh(
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uOpacity: { value: 1 } },
     vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float uOpacity; varying vec3 vN; void main(){ float i = pow(clamp(0.68 - dot(vN, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 2.4); gl_FragColor = vec4(0.36, 0.66, 0.95, 1.0) * i * 1.7 * uOpacity; }',
+    fragmentShader: 'uniform float uOpacity; varying vec3 vN; void main(){ float i = pow(clamp(0.68 - dot(vN, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 2.4); gl_FragColor = vec4(0.36, 0.66, 0.95, 1.0) * i * 1.05 * uOpacity; }',
   }),
 );
 world.add(atmo);
@@ -150,7 +150,7 @@ async function paintEarth() {
   // Mers brillantes, terres mates : le soleil se reflète sur l'océan
   const rc = document.createElement('canvas'); rc.width = 2048; rc.height = 1024;
   const rg = rc.getContext('2d'), rpath = geoPath(geoEquirectangular().scale(2048 / (2 * Math.PI)).translate([1024, 512]), rg);
-  rg.fillStyle = '#5c5c5c'; rg.fillRect(0, 0, 2048, 1024); rg.beginPath(); rpath(land); rg.fillStyle = '#f2f2f2'; rg.fill();
+  rg.fillStyle = '#a8a8a8'; rg.fillRect(0, 0, 2048, 1024); rg.beginPath(); rpath(land); rg.fillStyle = '#f2f2f2'; rg.fill();
   earthMat.roughnessMap = new THREE.CanvasTexture(rc); earthMat.roughness = 1; earthMat.needsUpdate = true;
 
   // Côtes et frontières en vecteurs, nettes même au ras du sol
@@ -285,7 +285,7 @@ const studio = new THREE.Scene();
 studio.fog = new THREE.Fog(0x060d12, 22, 70);
 const cam2 = new THREE.PerspectiveCamera(40, 1, 0.05, 300);
 studio.add(new THREE.HemisphereLight(0xcfe3ee, 0x0b1a22, 1.0));
-const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(6, 12, 9); studio.add(key);
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(6, 12, 9); studio.add(key);
 const rim = new THREE.DirectionalLight(0xff8f5c, 1.1); rim.position.set(-10, 5, -8); studio.add(rim);
 const grid = new THREE.GridHelper(200, 200, 0x1f4253, 0x0f2530); grid.position.set(20, 0, 0); studio.add(grid);
 
@@ -346,7 +346,7 @@ const stations = STATION_Z.map((z, i) => {
   const s = new THREE.Group();
   const stand = box(0.12, 0.6, 0.12, std(0x1b2228)); stand.position.y = 0.3;
   const frame = box(1.8, 1.05, 0.08, std(0x0d1114, { metalness: 0.3 })); frame.position.y = 1.15;
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 0.92), basic(0x3f86d8)); scr.position.set(0, 1.15, 0.045);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 0.92), basic(0x2a5a8f)); scr.position.set(0, 1.15, 0.045);
   s.add(stand, frame, scr); screens.push(scr);
   let console;
   if (i === 0) { console = box(1.0, 0.13, 0.62, std(0xeceff1)); console.position.set(0, 0.07, 0.75); }
@@ -668,9 +668,9 @@ function renderGlobe(t, now, snap) {
 
   stageLbl.el.textContent = STAGE[state.name] || '';
   const cAlpha = clamp((gcam.alt - 0.32) / 0.6, 0, 1) * 0.92;
-  cloudMat.opacity = cAlpha * 0.75; clouds.visible = cAlpha > 0.01 && !!cloudMat.map;
+  cloudMat.opacity = cAlpha * 0.55; clouds.visible = cAlpha > 0.01 && !!cloudMat.map;
   if (!reduceMotion) clouds.rotation.y = now * 0.000006;
-  post(world, cam, 0.5);
+  post(world, cam, 0.22);
 }
 
 function renderStudio(t, now, snap) {
@@ -708,7 +708,7 @@ function renderStudio(t, now, snap) {
   apRings.forEach((r, k) => { const ph = ((now / 1600) + k / 3) % 1; r.scale.setScalar(0.4 + ph * 2.4); r.material.opacity = Aw >= 1 && !reduceMotion ? (1 - ph) * 0.6 : 0; });
   const cut = R > 0.55;
   relayLeds[2].material.color.set(cut ? 0xff3b2b : 0x3bd47a);
-  screens[2].material.color.set(cut ? 0x0b1014 : 0x3f86d8);
+  screens[2].material.color.set(cut ? 0x0b1014 : 0x2a5a8f);
   espLed.material.color.set(live && Math.sin(now / 160) > 0 ? 0x58b6ff : 0x1c3a52);
 
   // Wi-Fi zone : le mât se dresse, les ondes partent, les appareils se connectent
@@ -719,7 +719,7 @@ function renderStudio(t, now, snap) {
   waves.forEach((w, k) => { const ph = ((now / 2200) + k / 4) % 1; w.scale.setScalar(0.5 + ph * 11.5); w.material.opacity = M > 0.3 && !reduceMotion ? (1 - ph) * 0.55 : 0; });
   devices.forEach((d) => { const on = M > d.at; d.scrMat.emissiveIntensity = on ? 0.9 : 0; d.line.material.opacity = on ? 0.55 : 0; });
 
-  post(studio, cam2, 0.3);
+  post(studio, cam2, 0.14);
 }
 
 function placeLabels(which) {
