@@ -56,7 +56,7 @@ const PR = Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 
 // Titres révélés mot à mot quand leur scène arrive
 if (!reduceMotion) {
@@ -112,7 +112,7 @@ const sun = new THREE.DirectionalLight(0xfff4e6, 3.4);
 sun.position.copy(vec({ lat: 14, lon: 32 }, 10));
 world.add(sun);
 
-const SEA = '#12425C', LAND = '#5B7C8E', HIGHLIGHT = '#8E5A3E';
+const SEA = '#12425C', LAND = '#5B7C8E', HIGHLIGHT = '#74503F';
 const earthMat = std(SEA, { roughness: 0.9 });
 const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), earthMat);
 world.add(earth);
@@ -166,7 +166,7 @@ async function paintEarth() {
   const coast = []; seg(mesh(topo, topo.objects.land), 1.00012, coast);
   world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(coast), new THREE.LineBasicMaterial({ color: 0x9cc4d8, transparent: true, opacity: 0.55 })));
   const outl = []; hl.forEach((f) => seg(f.geometry, 1.00018, outl, false));
-  world.add(glow(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(outl), new THREE.LineBasicMaterial({ color: ORANGE }))));
+  world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(outl), new THREE.LineBasicMaterial({ color: ORANGE })));
 }
 paintEarth().catch(() => {});
 
@@ -496,7 +496,7 @@ let fx = null;
 try {
   const bloomComp = new EffectComposer(renderer); bloomComp.renderToScreen = false;
   const bloomRender = new RenderPass(world, cam);
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 1, 0.55, 0);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.3, 0);
   bloomComp.addPass(bloomRender); bloomComp.addPass(bloomPass);
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   const finalComp = new EffectComposer(renderer, rt);
@@ -668,9 +668,9 @@ function renderGlobe(t, now, snap) {
 
   stageLbl.el.textContent = STAGE[state.name] || '';
   const cAlpha = clamp((gcam.alt - 0.32) / 0.6, 0, 1) * 0.92;
-  cloudMat.opacity = cAlpha; clouds.visible = cAlpha > 0.01 && !!cloudMat.map;
+  cloudMat.opacity = cAlpha * 0.75; clouds.visible = cAlpha > 0.01 && !!cloudMat.map;
   if (!reduceMotion) clouds.rotation.y = now * 0.000006;
-  post(world, cam, 1.15);
+  post(world, cam, 0.5);
 }
 
 function renderStudio(t, now, snap) {
@@ -719,7 +719,7 @@ function renderStudio(t, now, snap) {
   waves.forEach((w, k) => { const ph = ((now / 2200) + k / 4) % 1; w.scale.setScalar(0.5 + ph * 11.5); w.material.opacity = M > 0.3 && !reduceMotion ? (1 - ph) * 0.55 : 0; });
   devices.forEach((d) => { const on = M > d.at; d.scrMat.emissiveIntensity = on ? 0.9 : 0; d.line.material.opacity = on ? 0.55 : 0; });
 
-  post(studio, cam2, 0.6);
+  post(studio, cam2, 0.3);
 }
 
 function placeLabels(which) {
