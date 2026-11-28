@@ -7,6 +7,11 @@
 import * as THREE from 'three';
 import { geoEquirectangular, geoPath, geoGraticule10 } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEG = Math.PI / 180;
@@ -15,6 +20,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const ORANGE = 0xff6a2b;
+// Ce qui brille : routes, paquets, LED, écrans allumés (calque de lueur)
+const BLOOM = 1;
+function glow(...objs) { for (const o of objs) o.traverse((c) => c.layers.enable(BLOOM)); return objs[0]; }
 
 if (!reduceMotion) document.body.classList.add('js-intro');
 
@@ -23,7 +31,7 @@ const COTONOU = { lat: 6.37, lon: 2.43 };
 const CITE = { lat: 6.62, lon: 2.42 };
 const DIJON = { lat: 47.32, lon: 5.04 };
 const AUTUN = { lat: 46.95, lon: 4.3 };
-const TEAM = { lat: 47.9, lon: 0.6 };
+const TEAM = { lat: 51.4, lon: 1.2 };
 const CITIES = [
   { lat: 48.86, lon: 2.35 }, { lat: 45.76, lon: 4.84 }, { lat: 50.63, lon: 3.06 },
   { lat: 48.57, lon: 7.75 }, { lat: 47.22, lon: -1.55 }, { lat: 44.84, lon: -0.58 },
@@ -44,10 +52,33 @@ try {
   document.body.classList.add('no-3d');
   throw e;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const PR = Math.min(devicePixelRatio || 1, 1.75);
+renderer.setPixelRatio(PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+
+// Titres révélés mot à mot quand leur scène arrive
+if (!reduceMotion) {
+  document.body.classList.add('words');
+  document.querySelectorAll('.say h2, .say h3, .say .flight').forEach((el) => {
+    let i = 0;
+    const walk = (n) => {
+      for (const c of [...n.childNodes]) {
+        if (c.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', i++); sp.textContent = part; frag.append(sp);
+          });
+          c.replaceWith(frag);
+        } else if (c.nodeType === 1) walk(c);
+      }
+    };
+    walk(el);
+  });
+}
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...o });
 const basic = (color, o = {}) => new THREE.MeshBasicMaterial({ color, ...o });
@@ -115,7 +146,12 @@ async function paintEarth() {
   g.beginPath(); path(borders); g.strokeStyle = 'rgba(190,215,228,0.22)'; g.lineWidth = 1; g.stroke();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  earthMat.map = tex; earthMat.color.set(0xffffff); earthMat.needsUpdate = true;
+  earthMat.map = tex; earthMat.color.set(0xffffff);
+  // Mers brillantes, terres mates : le soleil se reflète sur l'océan
+  const rc = document.createElement('canvas'); rc.width = 2048; rc.height = 1024;
+  const rg = rc.getContext('2d'), rpath = geoPath(geoEquirectangular().scale(2048 / (2 * Math.PI)).translate([1024, 512]), rg);
+  rg.fillStyle = '#5c5c5c'; rg.fillRect(0, 0, 2048, 1024); rg.beginPath(); rpath(land); rg.fillStyle = '#f2f2f2'; rg.fill();
+  earthMat.roughnessMap = new THREE.CanvasTexture(rc); earthMat.roughness = 1; earthMat.needsUpdate = true;
 
   // Côtes et frontières en vecteurs, nettes même au ras du sol
   const seg = (geom, r, out, box = true) => {
@@ -130,9 +166,38 @@ async function paintEarth() {
   const coast = []; seg(mesh(topo, topo.objects.land), 1.00012, coast);
   world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(coast), new THREE.LineBasicMaterial({ color: 0x9cc4d8, transparent: true, opacity: 0.55 })));
   const outl = []; hl.forEach((f) => seg(f.geometry, 1.00018, outl, false));
-  world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(outl), new THREE.LineBasicMaterial({ color: ORANGE })));
+  world.add(glow(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(outl), new THREE.LineBasicMaterial({ color: ORANGE }))));
 }
 paintEarth().catch(() => {});
+
+// Occulteur noir : la Terre cache ce qui brille derrière elle
+const occluder = new THREE.Mesh(earth.geometry, basic(0x000000)); occluder.layers.set(BLOOM); world.add(occluder);
+
+// Nuages procéduraux, visibles de loin, effacés quand on descend vers le sol
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, depthWrite: false, opacity: 0, roughness: 1 });
+const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.007, 128, 64), cloudMat);
+clouds.visible = false; world.add(clouds);
+setTimeout(() => {
+  const w = 1024, h = 512, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
+  const rnd = (x, y, p) => { x = ((x % p) + p) % p; let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+  const noise = (x, y, p) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return lerp(lerp(rnd(xi, yi, p), rnd(xi + 1, yi, p), u), lerp(rnd(xi, yi + 1, p), rnd(xi + 1, yi + 1, p), u), v);
+  };
+  for (let y = 0; y < h; y++) {
+    const lat = Math.abs(90 - (y / h) * 180), band = 0.75 + 0.25 * Math.cos(lat * 4 * DEG);
+    for (let x = 0; x < w; x++) {
+      let f = 0, a = 0.5, fr = 10;
+      for (let o = 0; o < 5; o++) { f += a * noise((x / w) * fr, (y / h) * fr * 0.9, fr); a *= 0.5; fr *= 2; }
+      const k = clamp((f * band - 0.47) / 0.2, 0, 1), i = (y * w + x) * 4;
+      d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = k * k * (3 - 2 * k) * 215;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  cloudMat.map = t; cloudMat.needsUpdate = true; clouds.visible = true;
+}, 400);
 
 // Points de Cotonou et de Dijon
 const markers = [COTONOU, DIJON].map((p) => { const m = new THREE.Mesh(dotGeo, orangeMat); m.position.copy(vec(p, 1.0003)); world.add(m); return m; });
@@ -331,6 +396,12 @@ const devices = Array.from({ length: 9 }, (_, i) => {
   return { g, scrMat, line, at: 0.35 + i * 0.065 };
 });
 
+// Ce qui brille
+glow(flightLine, packet, trail, core, shield, ...markers, ...cables.map((c) => c.mesh), ...cables.map((c) => c.pk));
+branches.forEach((b) => glow(b.line, b.dot, b.ring));
+glow(espLed, ...relayLeds, ...screens, ...wires.map((w) => w.m), ...wgmPackets, ...apRings, memoCable.m, ...waves);
+devices.forEach((d) => glow(d.g, d.line));
+
 /* =====================================================================
    3. ÉTIQUETTES
    ===================================================================== */
@@ -420,9 +491,43 @@ const bar = document.getElementById('progressBar');
 let gcam = null, scam = null, lastWorld = '';
 const t0 = performance.now();
 
+// Post-traitement : rendu normal + lueur du calque BLOOM, ajoutée par-dessus
+let fx = null;
+try {
+  const bloomComp = new EffectComposer(renderer); bloomComp.renderToScreen = false;
+  const bloomRender = new RenderPass(world, cam);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 1, 0.55, 0);
+  bloomComp.addPass(bloomRender); bloomComp.addPass(bloomPass);
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const finalComp = new EffectComposer(renderer, rt);
+  const finalRender = new RenderPass(world, cam);
+  const mix = new ShaderPass(new THREE.ShaderMaterial({
+    uniforms: { baseTexture: { value: null }, bloomTexture: { value: bloomComp.renderTarget2.texture } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D baseTexture; uniform sampler2D bloomTexture; varying vec2 vUv; void main(){ vec4 b = texture2D(baseTexture, vUv); vec3 g = texture2D(bloomTexture, vUv).rgb; gl_FragColor = vec4(b.rgb + g, max(b.a, clamp(max(g.r, max(g.g, g.b)), 0.0, 1.0))); }',
+  }), 'baseTexture');
+  finalComp.addPass(finalRender); finalComp.addPass(mix); finalComp.addPass(new OutputPass());
+  fx = { bloomComp, bloomRender, bloomPass, finalComp, finalRender };
+} catch (e) { fx = null; }
+
+function post(scene, camera, strength) {
+  if (!fx) { renderer.render(scene, camera); return; }
+  fx.bloomRender.scene = fx.finalRender.scene = scene;
+  fx.bloomRender.camera = fx.finalRender.camera = camera;
+  fx.bloomPass.strength = strength;
+  camera.layers.set(BLOOM); fx.bloomComp.render();
+  camera.layers.set(0); fx.finalComp.render();
+}
+
+// Souris : la caméra suit légèrement le regard ; défilement rapide : petit effet de vitesse
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
+let lastScroll = scrollY, speed = 0;
+
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
+  if (fx) { fx.finalComp.setPixelRatio(PR); fx.finalComp.setSize(w, h); fx.bloomComp.setPixelRatio(PR * 0.5); fx.bloomComp.setSize(w, h); }
   for (const c of [cam, cam2]) {
     c.aspect = w / h;
     if (w >= 860) c.setViewOffset(w, h, -w * 0.16, 0, w, h); else c.setViewOffset(w, h, 0, h * 0.18, w, h);
@@ -438,6 +543,13 @@ function frame(now) {
   const i = Math.floor(t), f = t - i;
   const A = names[i], B = names[Math.min(i + 1, names.length - 1)];
   state.t = t; state.name = names[Math.round(t)];
+  if (!reduceMotion) {
+    mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
+    speed += (Math.min(60, Math.abs(scrollY - lastScroll)) - speed) * 0.08;
+  }
+  lastScroll = scrollY;
+  const kick = Math.min(7, speed * 0.25);
+  if (Math.abs(cam.fov - 38 - kick) > 0.01) { cam.fov = 38 + kick; cam.updateProjectionMatrix(); cam2.fov = 40 + kick; cam2.updateProjectionMatrix(); }
 
   // Quel monde montrer, et le fondu entre les deux
   let which, fade = 0;
@@ -455,6 +567,7 @@ function frame(now) {
     s.style.opacity = op.toFixed(3);
     s.style.transform = `translateY(${(-d * 40).toFixed(1)}px)`;
     s.style.pointerEvents = op > 0.3 ? 'auto' : 'none';
+    if (op > 0.45) s.classList.add('on'); else if (op < 0.05) s.classList.remove('on');
   });
   const docH = document.documentElement.scrollHeight - innerHeight;
   bar.style.width = (clamp(scrollY / Math.max(1, docH), 0, 1) * 100).toFixed(2) + '%';
@@ -490,7 +603,8 @@ function renderGlobe(t, now, snap) {
 
   const altView = gcam.alt * (innerWidth < 860 ? 1.6 : 1);
   const look = vec(gcam), n = look.clone().normalize();
-  cam.position.copy(vec({ lat: gcam.lat - (gcam.tilt * altView) / DEG, lon: gcam.lon }, 1 + altView));
+  const par = Math.min(5, altView * 2.2);
+  cam.position.copy(vec({ lat: gcam.lat - (gcam.tilt * altView) / DEG + mouse.sy * par, lon: gcam.lon - mouse.sx * par }, 1 + altView));
   const upN = new THREE.Vector3(0, 1, 0).sub(n.clone().multiplyScalar(n.y)).normalize();
   cam.up.copy(upN.lengthSq() > 0.01 ? upN : new THREE.Vector3(0, 1, 0));
   cam.lookAt(look);
@@ -553,7 +667,10 @@ function renderGlobe(t, now, snap) {
   });
 
   stageLbl.el.textContent = STAGE[state.name] || '';
-  renderer.render(world, cam);
+  const cAlpha = clamp((gcam.alt - 0.32) / 0.6, 0, 1) * 0.92;
+  cloudMat.opacity = cAlpha; clouds.visible = cAlpha > 0.01 && !!cloudMat.map;
+  if (!reduceMotion) clouds.rotation.y = now * 0.000006;
+  post(world, cam, 1.15);
 }
 
 function renderStudio(t, now, snap) {
@@ -564,7 +681,7 @@ function renderStudio(t, now, snap) {
   const target = { pos: SKEY[a].pos.clone().lerp(SKEY[b].pos, a === b ? 0 : f), look: SKEY[a].look.clone().lerp(SKEY[b].look, a === b ? 0 : f) };
   if (innerWidth < 860) target.pos.sub(target.look).multiplyScalar(1.75).add(target.look);
   // léger mouvement de caméra pour donner de la vie
-  if (!reduceMotion) target.pos.x += Math.sin(now / 4000) * 0.25;
+  if (!reduceMotion) { target.pos.x += Math.sin(now / 4000) * 0.25 + mouse.sx * 0.8; target.pos.y -= mouse.sy * 0.5; }
   if (!scam || snap || reduceMotion) scam = { pos: target.pos.clone(), look: target.look.clone() };
   else { scam.pos.lerp(target.pos, 0.1); scam.look.lerp(target.look, 0.1); }
   cam2.position.copy(scam.pos); cam2.lookAt(scam.look);
@@ -602,7 +719,7 @@ function renderStudio(t, now, snap) {
   waves.forEach((w, k) => { const ph = ((now / 2200) + k / 4) % 1; w.scale.setScalar(0.5 + ph * 11.5); w.material.opacity = M > 0.3 && !reduceMotion ? (1 - ph) * 0.55 : 0; });
   devices.forEach((d) => { const on = M > d.at; d.scrMat.emissiveIntensity = on ? 0.9 : 0; d.line.material.opacity = on ? 0.55 : 0; });
 
-  renderer.render(studio, cam2);
+  post(studio, cam2, 0.6);
 }
 
 function placeLabels(which) {
