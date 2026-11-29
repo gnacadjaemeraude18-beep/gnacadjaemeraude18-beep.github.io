@@ -5,317 +5,433 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Léonce Emeraude Godwin K Gnacadja, systèmes, réseaux et sécurité</title>
   <meta name="description" content="Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE, de Cotonou à Dijon. Recherche un stage de 4 mois en infrastructure à partir de mars 2027.">
-  <meta name="theme-color" content="#070B0A">
+  <meta name="theme-color" content="#0B0D10">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23070B0A%27/%3E%3Cpath d=%27M16 5l9 9-9 13-9-13z%27 fill=%27%233DDC97%27/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="os.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230B0D10%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%279%27 fill=%27none%27 stroke=%27%233FB950%27 stroke-width=%273%27/%3E%3Cpath d=%27M11.5 16.3l3 3 6-6.6%27 fill=%27none%27 stroke=%27%233FB950%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="ops.css?v=4">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
 <body>
+  <a class="skip" href="#pipeline">Aller au pipeline</a>
 
-  <!-- 1. Démarrage : le parcours défile comme un journal de boot -->
-  <div id="boot" class="screen" aria-hidden="true">
-    <div class="boot-head"><span class="gem" aria-hidden="true"></span> EmeraudeOS 26.11 · noyau gnacadja</div>
-    <div class="boot-log" id="bootLog"></div>
-    <div class="boot-bar"><i id="bootBar"></i></div>
-    <button class="boot-skip" type="button" id="bootSkip">Passer ›</button>
-  </div>
+  <header class="top">
+    <p class="crumbs"><span class="mark" aria-hidden="true">LG</span><span>gnacadja</span><i>/</i><span>carriere-infra</span><i>/</i><span class="here">pipeline #2027</span></p>
+    <nav aria-label="Sections">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#competences">Compétences</a>
+      <a href="#approbation">Contact</a>
+      <a class="nav-cv" href="assets/CV_GNACADJA.pdf" download>CV</a>
+    </nav>
+  </header>
 
-  <!-- 2. Ouverture de session -->
-  <div id="login" class="screen" hidden>
-    <div class="login-clock"><time id="loginTime">--:--</time><span id="loginDate"></span></div>
-    <form class="login-box" id="loginForm">
-      <div class="avatar" aria-hidden="true">LG</div>
-      <p class="login-name">Léonce Emeraude Godwin K Gnacadja</p>
-      <p class="login-role">Étudiant ingénieur systèmes, réseaux et sécurité</p>
-      <div class="login-pass"><span id="loginDots" aria-hidden="true"></span><button type="submit" id="loginGo" aria-label="Ouvrir la session">↵</button></div>
-      <p class="login-hint">Cliquez ou appuyez sur Entrée pour ouvrir la session</p>
-    </form>
-  </div>
-
-  <!-- 3. Le bureau -->
-  <div id="desktop" hidden>
-    <div class="wall" aria-hidden="true">
-      <span class="wall-route">6.37°N 2.43°E <b>→</b> 47.32°N 5.04°E</span>
-    </div>
-
-    <section class="widget" aria-label="En bref">
-      <p class="widget-kicker">gnacadja@diiage</p>
-      <h1>Léonce Emeraude<br>Godwin K Gnacadja</h1>
-      <p class="widget-role">Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE, à Dijon.</p>
-      <p class="status"><i></i> Recherche un stage de 4&nbsp;mois en infrastructure, dès mars 2027, partout en France</p>
-      <p class="widget-actions">
-        <a class="btn" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%2C%20mars%202027">Écrire un e-mail</a>
+  <main>
+    <!-- En-tête du pipeline -->
+    <section class="head" aria-labelledby="name">
+      <p class="badge badge-manual"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M6.3 5.3v5.4M9.7 5.3v5.4"/></svg> En attente d'approbation</p>
+      <h1 id="name">Léonce Emeraude Godwin K Gnacadja</h1>
+      <p class="lead">Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE, à Dijon. Mon parcours tourne comme un pipeline&nbsp;: tout est vert jusqu'au dernier job, qui attend <strong>votre approbation</strong>&nbsp;: un stage de 4&nbsp;mois en infrastructure, à partir de mars 2027.</p>
+      <ul class="meta-row">
+        <li><span>déclenché</span> à Cotonou, Bénin</li>
+        <li><span>branche</span> main</li>
+        <li><span>cible</span> production · votre équipe infrastructure</li>
+        <li><span>mobilité</span> toute la France · permis B</li>
+      </ul>
+      <p class="head-actions">
+        <a class="btn btn-approve" href="#approbation">Approuver le déploiement</a>
         <a class="btn btn-ghost" href="assets/CV_GNACADJA.pdf" download>Télécharger le CV</a>
+        <button type="button" class="btn btn-ghost js-only" id="rerun">↻ Relancer le pipeline</button>
       </p>
     </section>
 
-    <nav class="icons" aria-label="Applications du bureau" id="icons"></nav>
-    <div id="windows"></div>
-
-    <div class="startmenu" id="startMenu" hidden>
-      <p class="startmenu-user"><span class="avatar avatar-s" aria-hidden="true">LG</span> gnacadja</p>
-      <div class="startmenu-apps" id="startApps"></div>
-      <button type="button" class="startmenu-reboot" id="reboot">Redémarrer</button>
-    </div>
-
-    <footer class="taskbar">
-      <button type="button" class="start" id="startBtn" aria-expanded="false" aria-controls="startMenu"><span class="gem" aria-hidden="true"></span> EmeraudeOS</button>
-      <div class="tasks" id="tasks"></div>
-      <div class="tray">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>
-        <span class="tray-city">Dijon</span>
-        <time id="clock">--:--</time>
+    <!-- Le pipeline : chaque étape est une étape, chaque job une expérience -->
+    <section class="pipeline-wrap" id="pipeline" aria-label="Pipeline du parcours">
+      <div class="pipeline-bar">
+        <p class="counts" id="counts" aria-live="polite"></p>
+        <p class="hint js-only">Cliquez sur un job pour lire son journal.</p>
       </div>
-    </footer>
-  </div>
+      <div class="pipeline" id="graph">
 
-  <!-- Le contenu des applications. Sans JavaScript, il se lit comme une page normale. -->
-  <main id="apps">
-
-    <section data-app="readme" data-title="LISEZMOI.md" data-w="620" data-h="560">
-      <div class="doc">
-        <p class="doc-kicker"># LISEZMOI</p>
-        <h2>Bonjour, je suis Léonce Emeraude Godwin K Gnacadja.</h2>
-        <p class="lead">Étudiant ingénieur systèmes, réseaux et sécurité au DIIAGE, à Dijon. Je cherche un stage de 4&nbsp;mois dans une équipe infrastructure, à partir de mars 2027, partout en France.</p>
-        <p>De Cotonou à Dijon&nbsp;: une licence en réseaux et génie logiciel, trois stages au Bénin, dont le réseau de la cité ministérielle de Cotonou pendant sa construction, et WGM, mon projet professionnel.</p>
-        <h3>Pour explorer</h3>
-        <ul class="doc-list">
-          <li>Ouvrez les icônes du bureau&nbsp;: <button type="button" class="link" data-open="parcours">Parcours</button>, <button type="button" class="link" data-open="wgm">WGM</button>, <button type="button" class="link" data-open="memoire">Mémoire</button>, <button type="button" class="link" data-open="ecole">Projets d'école</button>, <button type="button" class="link" data-open="competences">Compétences</button>.</li>
-          <li>Ou tapez <code>help</code> dans le <button type="button" class="link" data-open="terminal">Terminal</button>.</li>
-        </ul>
-        <p class="doc-actions">
-          <button type="button" class="btn" data-open="contact">Me contacter</button>
-          <button type="button" class="btn btn-ghost" data-open="cv">Voir le CV</button>
-        </p>
-      </div>
-    </section>
-
-    <section data-app="parcours" data-title="Parcours" data-w="900" data-h="620">
-      <div class="explorer">
-        <article data-label="Cotonou, Bénin">
-          <p class="when">Le point de départ</p>
-          <h2>Tout commence à Cotonou, au Bénin.</h2>
-          <figure class="shot">
-            <img src="assets/place-amazone.avif" width="1000" height="560" loading="lazy" decoding="async"
-                 alt="La Place de l'Amazone à Cotonou : la statue de la guerrière en bronze sur son socle, une grande esplanade avec des passants, et des bâtiments modernes à l'arrière-plan.">
-            <figcaption>La Place de l'Amazone, l'un des monuments les plus connus du Bénin.</figcaption>
-          </figure>
-        </article>
-        <article data-label="Baccalauréat">
-          <p class="when">2020 à 2021</p>
-          <h2>Baccalauréat scientifique</h2>
-          <p class="meta">Collège Martin Luther King, Bénin</p>
-        </article>
-        <article data-label="Licence pro">
-          <p class="when">2021 à 2024</p>
-          <h2>Licence professionnelle en Réseaux et Génie Logiciel</h2>
-          <p class="meta">Pigier, Bénin</p>
-          <p>Conception, gestion et mise en œuvre de solutions réseau et logicielles.</p>
-          <ul class="ticks">
-            <li>CCNA&nbsp;: Introduction to Networks, octobre à novembre 2022</li>
-            <li>CCNA&nbsp;: Enterprise Networking, Security, and Automation, avril à mai 2024</li>
-            <li>Mémoire soutenu en juin 2024&nbsp;: un réseau Wi-Fi zone (<button type="button" class="link" data-open="memoire">ouvrir</button>)</li>
-          </ul>
-        </article>
-        <article data-label="Stage Linux">
-          <p class="when">Juillet à septembre 2023</p>
-          <h2>Stage en administration Linux</h2>
-          <p class="meta">T-Consulting, Cotonou</p>
-          <p>Gestion des fichiers et des utilisateurs, installation de logiciels.</p>
-        </article>
-        <article data-label="Cité ministérielle">
-          <p class="when">Novembre 2023 à avril 2024</p>
-          <h2>Stage en réseautage bâtiment</h2>
-          <p class="meta">T-Consulting, Cotonou</p>
-          <p class="big-stats"><span><b>10</b> bâtiments</span><span><b>6</b> niveaux chacun</span></p>
-          <p>Nous sommes intervenus <strong>pendant la construction</strong> de la cité ministérielle de Cotonou, pour <strong>mettre en place son réseau informatique</strong>&nbsp;: installation et configuration de l'infrastructure réseau des bâtiments.</p>
-          <figure class="shot">
-            <img src="assets/cite-chantier.jpg" width="1920" height="1440" loading="lazy" decoding="async"
-                 alt="La cité ministérielle de Cotonou en construction : de longs bâtiments en béton de plusieurs étages, entourés d'une palissade de chantier, vus depuis le boulevard.">
-            <figcaption>La cité ministérielle de Cotonou en chantier, juin 2023.<small>Photo&nbsp;: Charbel1719, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Batiment_de_la_cit%C3%A9_minist%C3%A9riel_en_construction.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption>
-          </figure>
-        </article>
-        <article data-label="ADE Technologie">
-          <p class="when">À partir d'avril 2025 (terminé)</p>
-          <h2>Stage en administration réseaux et sécurité</h2>
-          <p class="meta">ADE Technologie, Cotonou</p>
-          <p>Configuration et suivi des équipements réseau et du firewall, optimisation du trafic, gestion des VLAN et sécurisation des services internes.</p>
-          <ul class="ticks"><li>Préparation à la certification CCNA, mai à août 2025</li></ul>
-        </article>
-        <article data-label="Dijon">
-          <p class="when">Cotonou → Dijon</p>
-          <h2>Arrivée à Dijon.</h2>
-          <figure class="shot">
-            <img src="assets/dijon-liberation.jpg" width="1920" height="1080" loading="lazy" decoding="async"
-                 alt="La place de la Libération à Dijon en fin d'après-midi : grande esplanade pavée en demi-cercle, fontaines, passants, et le palais des ducs et des États de Bourgogne à gauche.">
-            <figcaption>La place de la Libération et le palais des ducs de Bourgogne.<small>Photo&nbsp;: Benjamin Smith, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Dijon_-_Place_de_la_Lib%C3%A9ration_-_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption>
-          </figure>
-        </article>
-        <article data-label="DIIAGE">
-          <p class="when">Depuis 2026, formation en cours</p>
-          <h2>Expert en architectures systèmes, réseaux et sécurité informatique</h2>
-          <p class="meta">DIIAGE, CUCDB, Dijon. Titre RNCP niveau 7 (Bac+5)</p>
-          <p>Infrastructures systèmes, réseaux et cloud, avec une pédagogie par projets réels (<button type="button" class="link" data-open="ecole">voir les projets</button>).</p>
-          <ul class="ticks">
-            <li>Introduction to Cybersecurity, Cisco, octobre 2026</li>
-            <li>AI Fluency for Students, Anthropic (Claude Academy), octobre 2026</li>
-          </ul>
-        </article>
-        <article data-label="Votre équipe ?" data-wait>
-          <p class="when">À partir de mars 2027</p>
-          <h2>Votre équipe infrastructure, partout en France</h2>
-          <p class="meta">Stage de 4 mois</p>
-          <p>Depuis Dijon, je suis mobile dans toute la France.</p>
-          <p class="doc-actions"><button type="button" class="btn" data-open="contact">Me contacter</button></p>
-        </article>
-      </div>
-    </section>
-
-    <section data-app="wgm" data-title="WGM, Winner Game Manager" data-w="980" data-h="640">
-      <div class="wgm">
-        <div class="wgm-demo">
-          <div class="wgm-top">
-            <p class="wgm-brand">WGM <span>Salle de jeux</span></p>
-            <p class="wgm-net"><i></i> Réseau WiFi privé du boîtier</p>
+        <section class="stage">
+          <header class="stage-head"><h2>checkout</h2><p>L'origine</p></header>
+          <div class="jobs">
+            <article class="job" data-status="passed" data-time="Bénin">
+              <h3>cotonou-benin</h3>
+              <div class="job-detail">
+                <p class="job-title">Tout commence à Cotonou, au Bénin.</p>
+                <ol class="log">
+                  <li class="cmd">git clone cotonou</li>
+                  <li>Origine : Cotonou, Bénin</li>
+                  <li class="ok">Source récupérée</li>
+                </ol>
+                <figure class="shot">
+                  <img src="assets/place-amazone.avif" width="1000" height="560" loading="lazy" decoding="async"
+                       alt="La Place de l'Amazone à Cotonou : la statue de la guerrière en bronze sur son socle, une grande esplanade avec des passants, et des bâtiments modernes à l'arrière-plan.">
+                  <figcaption>La Place de l'Amazone, l'un des monuments les plus connus du Bénin.</figcaption>
+                </figure>
+              </div>
+            </article>
           </div>
-          <div class="postes" id="postes"></div>
-          <div class="relais" aria-label="État des 10 relais"><span class="relais-title">Boîtier ESP32 · 10 relais</span><div id="relais"></div></div>
-          <pre class="wgm-log" id="wgmLog" aria-live="polite"></pre>
-          <p class="wgm-note">Simulation du fonctionnement de WGM dans le navigateur, pas l'application réelle.</p>
+        </section>
+
+        <section class="stage">
+          <header class="stage-head"><h2>build</h2><p>Formation</p></header>
+          <div class="jobs">
+            <article class="job" data-status="passed" data-time="1 an">
+              <h3>bac-scientifique</h3>
+              <div class="job-detail">
+                <p class="job-title">Baccalauréat scientifique</p>
+                <ol class="log">
+                  <li class="cmd">./build --diplome bac</li>
+                  <li>Établissement : Collège Martin Luther King, Bénin</li>
+                  <li>Période : 2020 → 2021</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="3 ans">
+              <h3>licence-pro</h3>
+              <div class="job-detail">
+                <p class="job-title">Licence professionnelle en Réseaux et Génie Logiciel</p>
+                <ol class="log">
+                  <li class="cmd">./build --diplome licence-pro</li>
+                  <li>École : Pigier, Bénin</li>
+                  <li>Période : 2021 → 2024</li>
+                  <li>Conception, gestion et mise en œuvre de solutions réseau et logicielles.</li>
+                  <li class="sub">Mémoire soutenu en juin 2024 : un réseau Wi-Fi zone (job memoire-wifi)</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="2 mois">
+              <h3>ccna-itn</h3>
+              <div class="job-detail">
+                <p class="job-title">CCNA : Introduction to Networks</p>
+                <ol class="log">
+                  <li class="cmd">./build --certif cisco-ccna-1</li>
+                  <li>Période : octobre → novembre 2022</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="2 mois">
+              <h3>ccna-ensa</h3>
+              <div class="job-detail">
+                <p class="job-title">CCNA : Enterprise Networking, Security, and Automation</p>
+                <ol class="log">
+                  <li class="cmd">./build --certif cisco-ccna-3</li>
+                  <li>Période : avril → mai 2024</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <header class="stage-head"><h2>test</h2><p>Stages en entreprise</p></header>
+          <div class="jobs">
+            <article class="job" data-status="passed" data-time="3 mois">
+              <h3>stage-linux</h3>
+              <div class="job-detail">
+                <p class="job-title">Stage en administration Linux</p>
+                <ol class="log">
+                  <li class="cmd">./test --env t-consulting</li>
+                  <li>Entreprise : T-Consulting, Cotonou</li>
+                  <li>Période : juillet → septembre 2023</li>
+                  <li class="sub">gestion des fichiers et des utilisateurs</li>
+                  <li class="sub">installation de logiciels</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="6 mois">
+              <h3>cite-ministerielle</h3>
+              <div class="job-detail">
+                <p class="job-title">Stage en réseautage bâtiment : la cité ministérielle de Cotonou</p>
+                <p class="big-stats"><span><b>10</b> bâtiments</span><span><b>6</b> niveaux chacun</span></p>
+                <ol class="log">
+                  <li class="cmd">./test --env cite-ministerielle</li>
+                  <li>Entreprise : T-Consulting, Cotonou</li>
+                  <li>Période : novembre 2023 → avril 2024</li>
+                  <li class="warn">Contexte : intervention pendant la construction du site</li>
+                  <li class="sub">mise en place du réseau informatique de la cité</li>
+                  <li class="sub">installation et configuration de l'infrastructure réseau des bâtiments</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+                <figure class="shot">
+                  <img src="assets/cite-chantier.jpg" width="1920" height="1440" loading="lazy" decoding="async"
+                       alt="La cité ministérielle de Cotonou en construction : de longs bâtiments en béton de plusieurs étages, entourés d'une palissade de chantier, vus depuis le boulevard.">
+                  <figcaption>La cité ministérielle de Cotonou en chantier, juin 2023.<small>Photo&nbsp;: Charbel1719, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Batiment_de_la_cit%C3%A9_minist%C3%A9riel_en_construction.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption>
+                </figure>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="terminé">
+              <h3>ade-technologie</h3>
+              <div class="job-detail">
+                <p class="job-title">Stage en administration réseaux et sécurité</p>
+                <ol class="log">
+                  <li class="cmd">./test --env ade-technologie</li>
+                  <li>Entreprise : ADE Technologie, Cotonou</li>
+                  <li>Période : à partir d'avril 2025</li>
+                  <li class="sub">configuration et suivi des équipements réseau et du firewall</li>
+                  <li class="sub">optimisation du trafic</li>
+                  <li class="sub">gestion des VLAN</li>
+                  <li class="sub">sécurisation des services internes</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="4 mois">
+              <h3>ccna-prep</h3>
+              <div class="job-detail">
+                <p class="job-title">Préparation à la certification CCNA</p>
+                <ol class="log">
+                  <li class="cmd">./test --certif ccna</li>
+                  <li>Période : mai → août 2025</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <header class="stage-head"><h2>package</h2><p>Projets</p></header>
+          <div class="jobs">
+            <article class="job" data-status="passed" data-time="projet perso">
+              <h3>wgm</h3>
+              <div class="job-detail">
+                <p class="job-title">WGM, Winner Game Manager : mon projet personnel</p>
+                <ol class="log">
+                  <li class="cmd">./package wgm</li>
+                  <li>Gestion automatisée des salles de jeux (PlayStation, Xbox, PC).</li>
+                  <li class="sub">un boîtier ESP32 coupe le courant d'un poste quand le temps payé est écoulé</li>
+                  <li class="sub">une application Flutter pilote les postes depuis un PC ou un téléphone</li>
+                  <li>Pile : ESP32, Arduino, Flutter, Dart, Python, Inno Setup</li>
+                  <li class="ok">Sans internet : le boîtier crée son propre réseau WiFi privé</li>
+                  <li class="ok">API protégée : /activate, /stop, /resume et /update exigent une clé API, les secrets restent hors du dépôt</li>
+                  <li class="ok">10 relais : un par poste, avec reprise après coupure de courant</li>
+                  <li class="ok">Testable sans matériel : un faux boîtier écrit en Python, avec ses tests</li>
+                  <li class="ok">Prêt à installer : compilation Windows, installateur Inno Setup, guide d'installation</li>
+                </ol>
+                <p class="artifacts"><a class="btn btn-small" href="https://github.com/gnacadjaemeraude18-beep/WGM" target="_blank" rel="noopener">Voir le code de WGM sur GitHub</a></p>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="juin 2024">
+              <h3>memoire-wifi</h3>
+              <div class="job-detail">
+                <p class="job-title">Mémoire de licence : « Déploiement et optimisation d'un réseau Wi-Fi zone »</p>
+                <ol class="log">
+                  <li class="cmd">./package memoire --ecole pigier-benin</li>
+                  <li>Objectif : un accès Internet sans fil, fiable et sécurisé, vendu par tickets</li>
+                  <li class="sub">routeur MikroTik RB1100AHx4 configuré avec Winbox : DHCP, bridges LAN et HOTSPOT, NAT</li>
+                  <li class="sub">hotspot avec portail captif personnalisé, une adresse par appareil, authentification RADIUS</li>
+                  <li class="sub">NanoStation M2 en point d'accès WPA2, alimentée en PoE, fixée sur un mât</li>
+                  <li class="sub">Mikhmon pour les profils utilisateurs et les tickets</li>
+                  <li>Encadrement : M. Narcisse Dagba (Pigier Bénin) et M. Tiburce Éric Teko (T-Consulting)</li>
+                  <li class="ok">Soutenu en juin 2024</li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <header class="stage-head"><h2>transfer</h2><p>Cotonou → Dijon</p></header>
+          <div class="jobs">
+            <article class="job" data-status="passed" data-time="Dijon">
+              <h3>cotonou-dijon</h3>
+              <div class="job-detail">
+                <p class="job-title">Arrivée à Dijon.</p>
+                <ol class="log">
+                  <li class="cmd">./transfer --from cotonou --to dijon</li>
+                  <li>Destination : Dijon, France</li>
+                  <li class="ok">Transfert terminé</li>
+                </ol>
+                <figure class="shot">
+                  <img src="assets/dijon-liberation.jpg" width="1920" height="1080" loading="lazy" decoding="async"
+                       alt="La place de la Libération à Dijon en fin d'après-midi : grande esplanade pavée en demi-cercle, fontaines, passants, et le palais des ducs et des États de Bourgogne à gauche.">
+                  <figcaption>La place de la Libération et le palais des ducs de Bourgogne.<small>Photo&nbsp;: Benjamin Smith, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Dijon_-_Place_de_la_Lib%C3%A9ration_-_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption>
+                </figure>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <header class="stage-head"><h2>staging</h2><p>DIIAGE, en cours</p></header>
+          <div class="jobs">
+            <article class="job" data-status="running" data-time="depuis 2026">
+              <h3>diiage-rncp7</h3>
+              <div class="job-detail">
+                <p class="job-title">Expert en architectures systèmes, réseaux et sécurité informatique</p>
+                <ol class="log">
+                  <li class="cmd">./staging --ecole diiage</li>
+                  <li>École : DIIAGE, CUCDB, Dijon</li>
+                  <li>Titre RNCP niveau 7 (Bac+5)</li>
+                  <li>Infrastructures systèmes, réseaux et cloud, avec une pédagogie par projets réels</li>
+                  <li class="run">Formation en cours, depuis 2026</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="projet d'école">
+              <h3>proxmox-ve</h3>
+              <div class="job-detail">
+                <p class="job-title">Projet d'école : virtualisation</p>
+                <ol class="log">
+                  <li class="cmd">./staging --projet virtualisation</li>
+                  <li>Un hyperviseur Proxmox VE qui héberge des machines virtuelles et des conteneurs : Linux, Windows Server, services d'infrastructure</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="projet d'école">
+              <h3>zabbix</h3>
+              <div class="job-detail">
+                <p class="job-title">Projet d'école : supervision</p>
+                <ol class="log">
+                  <li class="cmd">./staging --projet supervision</li>
+                  <li>Zabbix surveille machines et équipements réseau, avec des alertes en cas d'incident</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="projet d'école">
+              <h3>docker-nginx</h3>
+              <div class="job-detail">
+                <p class="job-title">Projet d'école : conteneurs</p>
+                <ol class="log">
+                  <li class="cmd">./staging --projet conteneurs</li>
+                  <li>Des services Docker publiés derrière un reverse proxy Nginx</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="projet d'école">
+              <h3>azure-devops</h3>
+              <div class="job-detail">
+                <p class="job-title">Projet d'école : CI/CD</p>
+                <ol class="log">
+                  <li class="cmd">./staging --projet ci-cd</li>
+                  <li>Une chaîne d'intégration et de déploiement continus avec Azure DevOps vers Microsoft Azure</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="oct. 2026">
+              <h3>cisco-cyber</h3>
+              <div class="job-detail">
+                <p class="job-title">Introduction to Cybersecurity, Cisco</p>
+                <ol class="log">
+                  <li class="cmd">./staging --certif cisco-cybersecurity</li>
+                  <li>Date : octobre 2026</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+            <article class="job" data-status="passed" data-time="oct. 2026">
+              <h3>ai-fluency</h3>
+              <div class="job-detail">
+                <p class="job-title">AI Fluency for Students, Anthropic (Claude Academy)</p>
+                <ol class="log">
+                  <li class="cmd">./staging --certif ai-fluency</li>
+                  <li>Date : octobre 2026</li>
+                  <li class="ok">Terminé</li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <header class="stage-head"><h2>production</h2><p>Votre équipe</p></header>
+          <div class="jobs">
+            <article class="job" data-status="manual" data-time="mars 2027">
+              <h3>votre-equipe</h3>
+              <div class="job-detail">
+                <p class="job-title">Votre équipe infrastructure, partout en France</p>
+                <ol class="log">
+                  <li class="cmd">./deploy --env production</li>
+                  <li>Cible : votre équipe infrastructure</li>
+                  <li>Format : stage de 4 mois, à partir de mars 2027</li>
+                  <li>Depuis Dijon, mobile dans toute la France (Autun et Dijon, permis B)</li>
+                  <li class="hold">Job manuel : une approbation est nécessaire pour continuer</li>
+                </ol>
+                <p class="artifacts">
+                  <a class="btn btn-approve" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%2C%20mars%202027">Approuver : écrire un e-mail</a>
+                  <a class="btn btn-ghost" href="tel:+33631980612">Appeler</a>
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Journal du job sélectionné -->
+      <div class="console js-only" id="console" aria-live="polite">
+        <div class="console-head">
+          <span class="st" id="cStatus"></span>
+          <p><b id="cJob">pipeline</b><span id="cTitle"></span></p>
+          <span class="console-time" id="cTime"></span>
         </div>
-        <div class="wgm-info">
-          <h2>WGM, mon projet professionnel.</h2>
-          <p>Winner Game Manager automatise la gestion des salles de jeux (PlayStation, Xbox, PC). Un boîtier ESP32 coupe le courant d'un poste quand le temps payé est écoulé, et une application Flutter pilote les postes depuis un PC ou un téléphone.</p>
-          <p class="meta">ESP32, Arduino, Flutter, Dart, Python, Inno Setup</p>
-          <ul class="facts">
-            <li><b>Sans internet.</b> Le boîtier crée son propre réseau WiFi privé.</li>
-            <li><b>API protégée.</b> Les routes <code>/activate</code>, <code>/stop</code>, <code>/resume</code> et <code>/update</code> exigent une clé API, et les secrets restent hors du dépôt.</li>
-            <li><b>10 relais.</b> Un par poste, avec reprise après coupure de courant.</li>
-            <li><b>Testable sans matériel.</b> Un faux boîtier écrit en Python, avec ses tests.</li>
-            <li><b>Prêt à installer.</b> Compilation Windows, installateur Inno Setup, guide d'installation.</li>
-          </ul>
-          <p class="doc-actions"><a class="btn" href="https://github.com/gnacadjaemeraude18-beep/WGM" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
-        </div>
+        <ol class="console-log" id="cLog"></ol>
+        <div class="console-art" id="cArt"></div>
       </div>
     </section>
 
-    <section data-app="memoire" data-title="Mémoire, réseau Wi-Fi zone" data-w="900" data-h="640">
-      <div class="doc doc-wide">
-        <p class="doc-kicker">Mémoire de licence, soutenu en juin 2024 à Pigier Bénin</p>
-        <h2>«&nbsp;Déploiement et optimisation d'un réseau Wi-Fi zone&nbsp;»</h2>
-        <p class="lead">Un accès Internet sans fil, fiable et sécurisé, vendu par tickets.</p>
-        <figure class="topo">
-          <svg viewBox="0 0 720 300" role="img" aria-label="Schéma : Internet, routeur MikroTik RB1100AHx4 avec hotspot et portail captif, injecteur PoE, NanoStation M2 sur un mât, puis les appareils des clients. Mikhmon gère les tickets sur le MikroTik.">
-            <g class="topo-links">
-              <path class="flow" d="M108 150 H 214"/>
-              <path class="flow" d="M346 150 H 410"/>
-              <path class="flow" d="M466 150 V 96 H 520"/>
-              <path class="dash" d="M280 182 V 232"/>
-            </g>
-            <g class="topo-waves"><path d="M600 60a40 40 0 0 1 0 72"/><path d="M618 44a64 64 0 0 1 0 104"/><path d="M636 28a88 88 0 0 1 0 136"/></g>
-            <g class="node"><rect x="20" y="122" width="88" height="56" rx="28"/><text x="64" y="155">Internet</text></g>
-            <g class="node node-key"><rect x="214" y="118" width="132" height="64" rx="8"/><text x="280" y="145">MikroTik</text><text class="sub" x="280" y="164">RB1100AHx4</text></g>
-            <text class="tag" x="280" y="104">DHCP · NAT · Hotspot</text>
-            <g class="node"><rect x="410" y="132" width="56" height="36" rx="6"/><text x="438" y="155">PoE</text></g>
-            <g class="node node-key"><rect x="520" y="72" width="74" height="48" rx="8"/><text x="557" y="93">NanoStation</text><text class="sub" x="557" y="110">M2 · WPA2</text></g>
-            <path class="mast" d="M557 120 V 268"/>
-            <g class="node"><rect x="218" y="232" width="124" height="44" rx="8"/><text x="280" y="252">Mikhmon</text><text class="sub" x="280" y="268">profils et tickets</text></g>
-            <g class="client"><rect x="652" y="70" width="40" height="26" rx="4"/><rect x="664" y="136" width="18" height="30" rx="4"/><rect x="652" y="206" width="40" height="26" rx="4"/></g>
-            <text class="tag" x="672" y="262">Portail captif</text>
-            <text class="tag" x="672" y="280">RADIUS</text>
-          </svg>
-        </figure>
-        <ul class="facts">
-          <li><b>Routeur.</b> MikroTik RB1100AHx4 configuré avec Winbox&nbsp;: DHCP, bridges LAN et HOTSPOT, NAT.</li>
-          <li><b>Accès sécurisé.</b> Hotspot avec portail captif personnalisé, une adresse par appareil, authentification RADIUS.</li>
-          <li><b>Radio.</b> NanoStation M2 en point d'accès WPA2, alimentée en PoE, fixée sur un mât.</li>
-          <li><b>Exploitation.</b> Mikhmon pour les profils utilisateurs et les tickets.</li>
-        </ul>
-        <p class="meta">Encadré par M. Narcisse Dagba (Pigier Bénin) et M. Tiburce Éric Teko (T-Consulting).</p>
+    <!-- Compétences, comme un fichier de configuration -->
+    <section class="block" id="competences" aria-labelledby="comp-title">
+      <h2 id="comp-title" class="block-title">Compétences</h2>
+      <div class="file">
+        <p class="file-head"><span>competences.yml</span><span class="file-size">7 clés</span></p>
+<pre class="yaml"><code><span class="c"># Mes domaines et mes outils</span>
+<span class="k">systemes</span>:
+  - Linux (Debian, Ubuntu)
+  - Windows Server
+  - Proxmox VE
+<span class="k">reseaux</span>:
+  - TCP/IP, DNS, DHCP, VLAN
+  - firewall
+  - parcours Cisco CCNA
+<span class="k">cloud_devops</span>:
+  - Microsoft Azure
+  - Azure DevOps (CI/CD)
+  - Docker, Nginx
+  - Git et GitHub
+<span class="k">supervision_donnees</span>: [Zabbix, SQL Server]
+<span class="k">langages</span>: [Bash, HTML, CSS, Dart]
+<span class="k">langues</span>: [français, anglais]
+<span class="k">interets</span>: [veille technologique, jeux vidéo, cinéma, lecture]</code></pre>
       </div>
     </section>
 
-    <section data-app="ecole" data-title="Projets d'école, DIIAGE" data-w="820" data-h="520">
-      <div class="explorer">
-        <article data-label="Proxmox VE">
-          <p class="when">Virtualisation</p>
-          <h2>Un hyperviseur Proxmox VE</h2>
-          <p>Il héberge des machines virtuelles et des conteneurs&nbsp;: Linux, Windows Server, services d'infrastructure.</p>
-        </article>
-        <article data-label="Zabbix">
-          <p class="when">Supervision</p>
-          <h2>Zabbix</h2>
-          <p>Il surveille machines et équipements réseau, avec des alertes en cas d'incident.</p>
-        </article>
-        <article data-label="Docker et Nginx">
-          <p class="when">Conteneurs</p>
-          <h2>Docker derrière Nginx</h2>
-          <p>Des services Docker publiés derrière un reverse proxy Nginx.</p>
-        </article>
-        <article data-label="Azure DevOps">
-          <p class="when">CI/CD</p>
-          <h2>Azure DevOps vers Microsoft Azure</h2>
-          <p>Une chaîne d'intégration et de déploiement continus avec Azure DevOps vers Microsoft Azure.</p>
-        </article>
+    <!-- Approbation : le contact -->
+    <section class="block approve" id="approbation" aria-labelledby="appr-title">
+      <p class="badge badge-manual"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M6.3 5.3v5.4M9.7 5.3v5.4"/></svg> production · votre-equipe</p>
+      <h2 id="appr-title">Ce pipeline attend votre approbation.</h2>
+      <p class="lead">Stage de 4&nbsp;mois en équipe infrastructure, à partir de mars 2027, partout en France.</p>
+      <div class="vars" role="table" aria-label="Coordonnées">
+        <div role="row"><span role="cell" class="var-k">CONTACT_EMAIL</span><span role="cell"><a href="mailto:gnacadjaemeraude18@gmail.com">gnacadjaemeraude18@gmail.com</a></span></div>
+        <div role="row"><span role="cell" class="var-k">CONTACT_TEL</span><span role="cell"><a href="tel:+33631980612">06 31 98 06 12</a></span></div>
+        <div role="row"><span role="cell" class="var-k">MOBILITE</span><span role="cell">Autun et Dijon, permis B, toute la France</span></div>
+        <div role="row"><span role="cell" class="var-k">GITHUB</span><span role="cell"><a href="https://github.com/gnacadjaemeraude18-beep" target="_blank" rel="noopener">gnacadjaemeraude18-beep</a></span></div>
+        <div role="row"><span role="cell" class="var-k">CV</span><span role="cell"><a href="assets/CV_GNACADJA.pdf" download>CV_GNACADJA.pdf</a></span></div>
       </div>
+      <p class="head-actions">
+        <a class="btn btn-approve" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%2C%20mars%202027">Approuver : écrire un e-mail</a>
+        <a class="btn btn-ghost" href="tel:+33631980612">Appeler</a>
+        <a class="btn btn-ghost" href="assets/CV_GNACADJA.pdf" download>Télécharger le CV</a>
+      </p>
     </section>
-
-    <section data-app="competences" data-title="Compétences" data-w="820" data-h="560">
-      <div class="doc doc-wide">
-        <h2>Compétences</h2>
-        <div class="skills">
-          <div><h3>Systèmes</h3><p>Administration Linux (Debian, Ubuntu), Windows Server, Proxmox VE.</p></div>
-          <div><h3>Réseaux</h3><p>TCP/IP, DNS, DHCP, VLAN, firewall, parcours Cisco CCNA.</p></div>
-          <div><h3>Cloud et DevOps</h3><p>Microsoft Azure, Azure DevOps (CI/CD), Docker, Nginx, Git et GitHub.</p></div>
-          <div><h3>Supervision et données</h3><p>Zabbix, SQL Server.</p></div>
-          <div><h3>Langages</h3><p>Bash, HTML et CSS, Dart.</p></div>
-          <div><h3>Langues</h3><p>Français, anglais.</p></div>
-        </div>
-        <p class="meta">Centres d'intérêt&nbsp;: veille technologique, jeux vidéo, cinéma, lecture.</p>
-      </div>
-    </section>
-
-    <section data-app="terminal" data-title="Terminal" data-w="700" data-h="420">
-      <div class="term" id="term">
-        <div class="term-out" id="termOut" aria-live="polite"></div>
-        <form class="term-line" id="termForm" autocomplete="off">
-          <label for="termIn"><span class="prompt">gnacadja@diiage:~$</span></label>
-          <input id="termIn" spellcheck="false" autocapitalize="off" enterkeyhint="send">
-        </form>
-      </div>
-    </section>
-
-    <section data-app="cv" data-title="CV_GNACADJA.pdf" data-w="760" data-h="680">
-      <div class="pdf">
-        <div class="pdf-bar"><span>CV_GNACADJA.pdf</span><a class="btn btn-small" href="assets/CV_GNACADJA.pdf" download>Télécharger</a></div>
-        <iframe title="CV de Léonce Emeraude Godwin K Gnacadja" data-src="assets/CV_GNACADJA.pdf"></iframe>
-        <p class="pdf-fallback">Votre navigateur n'affiche pas les PDF ici. <a href="assets/CV_GNACADJA.pdf" download>Télécharger le CV</a>.</p>
-      </div>
-    </section>
-
-    <section data-app="contact" data-title="Contact" data-w="600" data-h="520">
-      <div class="doc">
-        <h2>Le dernier saut, c'est vous.</h2>
-        <p class="lead">Stage de 4&nbsp;mois en équipe infrastructure, à partir de mars 2027, partout en France.</p>
-        <dl class="coords">
-          <div><dt>E-mail</dt><dd><a href="mailto:gnacadjaemeraude18@gmail.com">gnacadjaemeraude18@gmail.com</a></dd></div>
-          <div><dt>Téléphone</dt><dd><a href="tel:+33631980612">06 31 98 06 12</a></dd></div>
-          <div><dt>Mobilité</dt><dd>Autun et Dijon, permis B</dd></div>
-          <div><dt>GitHub</dt><dd><a href="https://github.com/gnacadjaemeraude18-beep" target="_blank" rel="noopener">gnacadjaemeraude18-beep</a></dd></div>
-        </dl>
-        <p class="doc-actions">
-          <a class="btn" href="mailto:gnacadjaemeraude18@gmail.com?subject=Stage%20infrastructure%2C%20mars%202027">Écrire un e-mail</a>
-          <a class="btn btn-ghost" href="tel:+33631980612">Appeler</a>
-        </p>
-        <p class="credits">© 2026 Léonce Emeraude Godwin K Gnacadja. Photos sous licence CC BY-SA 4.0, crédits sous chaque photo.</p>
-      </div>
-    </section>
-
   </main>
 
-  <script src="os.js?v=2" defer></script>
+  <footer class="foot">
+    <p>© 2026 Léonce Emeraude Godwin K Gnacadja. Photos sous licence CC BY-SA 4.0, crédits dans les journaux des jobs.</p>
+  </footer>
+
+  <script src="ops.js?v=3" defer></script>
 </body>
 </html>
